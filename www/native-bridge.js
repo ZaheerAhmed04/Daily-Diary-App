@@ -1,4 +1,4 @@
-/* Native-only helpers. The source diary HTML remains unchanged. */
+/* Native-only helpers for the Daily Diary interface. */
 (function () {
   const cap = window.Capacitor;
   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
@@ -9,7 +9,7 @@
   const splash = plugins.SplashScreen;
 
   if (statusBar) {
-    statusBar.setBackgroundColor({ color: "#0e2a2f" }).catch(() => {});
+    statusBar.setBackgroundColor({ color: "#031d1c" }).catch(() => {});
     statusBar.setStyle({ style: "LIGHT" }).catch(() => {});
   }
   if (splash) splash.hide({ fadeOutDuration: 300 }).catch(() => {});
@@ -50,7 +50,7 @@
         const canvas = await window.draw();
         canvas.toBlob(async (blob) => {
           if (!blob) {
-            if (window.msg) window.msg("تصویر تیار نہیں ہو سکی۔");
+            if (window.msg) window.msg("Could not create the image. Please try again.");
             return;
           }
           try {
@@ -73,11 +73,11 @@
               dialogTitle: "Share diary image"
             });
           } catch (error) {
-            if (window.msg) window.msg("تصویر شیئر نہیں ہو سکی۔ دوبارہ کوشش کریں۔");
+            if (window.msg) window.msg("Could not share the image. Please try again.");
           }
         }, "image/png");
       } catch (error) {
-        if (window.msg) window.msg("تصویر تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔");
+        if (window.msg) window.msg("Could not create the image. Please try again.");
       }
     }, true);
   }

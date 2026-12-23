@@ -8,3 +8,7 @@ dist/
 *.jks
 *.keystore
 keystore.properties
+
+.env
+.env.*
+!.env.example

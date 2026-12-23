@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>روزانہ ڈائری</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
-<script src="./assets/chart.umd.js"></script>
+<title>Daily Diary — Plan, Reflect, Improve</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e2a2f;--paper:#eef4f1;--ink:#12312f;--mut:#5d7873;--ok:#1f8a63;--warn:#c27a14;--bad:#b24a3b;--gold:#b8892b;--line:#cfe0da}
 *{box-sizing:border-box}
@@ -90,7 +89,7 @@ details summary{color:#f1e7cc;font-size:15px;cursor:pointer;margin:10px 0}
 .table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
 .stats-controls>div{min-width:0}.stats-controls input,.stats-controls select{min-width:0}
 .stats-table{table-layout:auto}
-.rank-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1.3fr);gap:14px}
+.rank-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .rank-highlight{font-size:18px;font-weight:700;color:var(--ok);padding:10px 0}
 .stats-table{background:var(--dash-card);color:var(--dash-ink);border-radius:12px;overflow:hidden}.stats-table th{background:color-mix(in srgb,var(--dash-bg) 82%,var(--ok) 18%);color:var(--dash-ink)}
 .stats-table td{white-space:nowrap}.stats-table td.history-reason{white-space:normal}
@@ -102,123 +101,169 @@ details summary{color:#f1e7cc;font-size:15px;cursor:pointer;margin:10px 0}
 @media(max-width:560px){body.stats-page{padding:10px}.app.stats-active{max-width:100%}.dashboard-shell{padding:12px;border-radius:14px}.dashboard-header{align-items:flex-start;gap:8px;margin-bottom:12px}.dashboard-title{font-size:21px;line-height:1.45}.dashboard-title small{font-size:13px}.dash-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}.dash-actions button{width:100%;min-width:0;min-height:42px;padding:7px 6px;white-space:normal;line-height:1.3}.dashboard-panel,.chart-card,.rank-panel{padding:12px;border-radius:13px}.stats-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats-controls label{font-size:12px}.stats-controls input,.stats-controls select{font-size:14px;padding:8px 6px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat-card{padding:11px 9px}.stat-card .label{font-size:12px;line-height:1.5}.stat-card .value{font-size:18px;line-height:1.4;overflow-wrap:anywhere}.chart-wrap{height:230px;min-height:210px;max-height:none}.stats-table{min-width:720px}.details-head{align-items:flex-start}.details-head h2{font-size:16px}}
 @media(max-width:380px){body.stats-page{padding:8px}.dashboard-shell{padding:9px}.stats-controls{grid-template-columns:minmax(0,1fr)}.stats-controls label{font-size:13px}.stats-controls input,.stats-controls select{font-size:15px;padding:8px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat-card{padding:10px 7px}.stat-card .value{font-size:16px}.chart-wrap{height:215px;min-height:200px}.dashboard-title{font-size:19px}.dash-actions button{font-size:13px}}
 @media print{body{background:#fff;padding:0;display:block}.app,.app.stats-active{width:100%;max-width:none}.tabs,#diaryView,.dash-actions,.stats-controls,.person-link{display:none!important}#statsView[hidden]{display:block!important}.dashboard-shell,.dashboard-panel,.chart-card,.rank-panel,.stat-card{box-shadow:none;border-color:#bbb;background:#fff;color:#111;break-inside:avoid}.dashboard-shell{border:0}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:220px}.table-wrap{overflow:visible}.stats-table{min-width:0;font-size:10px}.stats-table th,.stats-table td{white-space:normal;padding:4px}.print-only{display:block}}
+/* Premium emerald and gold treatment for the existing diary screens. */
+:root{--bg:#031d1c;--paper:rgba(5,49,43,.94);--ink:#f5f1df;--mut:#c2d0bd;--ok:#d7a83c;--warn:#e6bd57;--bad:#c8785c;--gold:#e2b64b;--line:rgba(212,183,91,.4)}
+body{min-height:100vh;padding:18px;background:radial-gradient(ellipse at 50% -20%,#1d5a50 0,transparent 52%),linear-gradient(155deg,#062b29,#021514 70%,#071d1d);font-family:"DM Sans",Arial,sans-serif;color:var(--ink);line-height:1.55}
+.app{max-width:760px}.app.stats-active{max-width:1180px}
+.brand-header{display:flex;align-items:center;justify-content:center;gap:15px;position:relative;margin:4px auto 16px;color:#f4d77c;text-align:center}.brand-mark{font-size:49px;line-height:1;filter:drop-shadow(0 4px 12px #e1b74b44)}
+.brand-header h1{margin:0;color:#f2d47b;font:700 clamp(28px,5vw,42px)/1.1 "Playfair Display",Georgia,serif;letter-spacing:.2px}.brand-header p{margin:5px 0 0;color:#ecede1;font-size:13px;font-style:italic}.brand-header p span{color:#e6bd57}
+.theme-icon-button{position:absolute;right:4px;top:0;display:grid;width:clamp(34px,10vw,44px);height:clamp(34px,10vw,44px);min-height:34px;margin:0;padding:0;place-items:center;border:1px solid #d8b64d66;border-radius:50%;background:#071a18aa;color:#f2ce67;line-height:1;cursor:pointer}
+.theme-icon-button svg{display:block;width:clamp(19px,5.8vw,25px);height:clamp(19px,5.8vw,25px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-icon-button .sun-icon{display:none}
+.tabs{position:sticky;top:0;z-index:5;padding:6px;margin-bottom:13px;border:1px solid #d9bc5b77;border-radius:999px;background:#062a25ef;box-shadow:0 8px 25px #0005;backdrop-filter:blur(14px)}
+button{font-family:"DM Sans",Arial,sans-serif;font-size:15px;font-weight:700;transition:transform .16s ease,filter .16s ease,background .16s ease}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #f1d36e;outline-offset:2px}
+.tabs button{min-height:48px;border-radius:999px;font-size:15px}.tabs .s,.tab-active{background:linear-gradient(135deg,#f3d76e,#d89a25)!important;color:#10221a!important;border:1px solid #ffe99a!important;box-shadow:0 5px 18px #e5b63d33}.tabs .g{background:#07352f;color:#f1e8cf;border:1px solid #d6bd6266}
+.card,.dashboard-shell{background:linear-gradient(145deg,rgba(7,64,54,.96),rgba(3,37,34,.96));border:1px solid #d9bd6077;border-radius:22px;padding:clamp(16px,3vw,23px);margin-bottom:15px;box-shadow:0 10px 30px #0005,inset 0 1px #e8d37b1f;color:#f4f1de}
+.card h2,.dashboard-title,.rank-panel h3,.chart-card h3{font-family:"Playfair Display",Georgia,serif;color:#f0d779}.card h2{font-size:19px;margin:0 0 12px}label.f,.stats-controls label{color:#d7dfd0;font-weight:600}
+input,textarea,.stats-controls input,.stats-controls select{font-family:"DM Sans",Arial,sans-serif;background:#062b27;color:#f7f3e5;border:1px solid #6ca18a;border-radius:12px}input::placeholder,textarea::placeholder{color:#a9b9aa}.row{gap:12px}.row>div{min-width:0}
+.task{align-items:center;gap:12px;padding:11px 3px;border-color:#7b9b7d55;color:#f5f0dd;font-size:15px}.box{width:26px;height:26px;border-color:#e0c45e;border-radius:7px}.task.on .box{background:#dcae42;border-color:#f0d779;color:#09231d}
+.pb{padding:11px 0;border-color:#8baa8b44}.pn{font-weight:700;color:#f4dc8c}.seg{gap:6px;border:0;overflow:visible}.seg span{border:1px solid #65947e;border-radius:999px;background:#062c27;color:#e8eadc;font-size:12px;font-weight:600;padding:9px 7px}.seg span+span{border-left:1px solid #65947e}.seg span.j.on,.seg span.a.on,.seg span.q.on,.seg span.n.on{background:linear-gradient(135deg,#f1d36c,#dba333);border-color:#f5dc83;color:#10241b}
+.rs{margin-top:8px}.sm{align-items:end}.sm>div{flex:1}button.p{background:linear-gradient(135deg,#f1d36c,#d89e31);color:#10251e;border:1px solid #ffe69a}button.s{background:#0d6049;color:#f5f2df;border:1px solid #7cc39d}button.g{background:#07342e;color:#f4ecd4;border:1px solid #96ad8066}#msg{color:#f3d777;font-weight:600}#cv{max-width:100%;height:auto}
+.dashboard-shell{--dash-bg:#062924;--dash-card:#073a32;--dash-ink:#f2f0dc;--dash-muted:#c2d0bd;--dash-border:#779a7266;--dash-shadow:0 9px 24px #0004;background:linear-gradient(145deg,#073e35,#042a27);color:#f4f1df}.analytics-dark .dashboard-shell{--dash-bg:#03211f;--dash-card:#06362e;--dash-ink:#f3f0dc;--dash-muted:#c0cebd;--dash-border:#9d9c576b;--dash-shadow:0 9px 24px #0005}
+.dashboard-title{font-size:26px}.dashboard-title small{font-family:"DM Sans",Arial,sans-serif;color:#c5d4c3}.dashboard-panel,.chart-card,.rank-panel{background:linear-gradient(145deg,#08483d,#062d29);border-color:#819d6a66;border-radius:17px}.dashboard-shell .dash-actions .g{background:#083c34;color:#f4efd9;border-color:#9db17d}.dashboard-shell .dash-actions .g:hover{background:#0c5143}
+.stat-card{background:#092f2b;border-color:#779a7266;color:#f2efdc}.stat-card:before{background:#e0b74d}.stat-card .label{color:#cad6c6}.stat-card .value{color:#f4d777}.stats-table{background:#062d29;color:#f2f0df}.stats-table th{background:#0c493b;color:#f4d779}.stats-table td{color:#e9ebde;border-color:#52756566}.stats-table tr:hover{background:#0d4037}.stats-state-card{background:#07382f}.performance-change{display:inline-block;font-size:12px;font-weight:700;white-space:nowrap}.performance-change.up{color:#66d69c}.performance-change.down{color:#ff8d80}.performance-change.neutral{color:#c2d0bd}.person-link{color:#f0d36c}.rank-highlight{color:#f2d36d}.stats-footnote{color:#c4d1c1}.table-wrap{direction:ltr}.history-reason,.activity-cell{text-align:left!important}
+@media(max-width:560px){body{padding:12px}.brand-header{justify-content:flex-start;padding-left:8px;margin-bottom:13px}.brand-mark{font-size:40px}.brand-header h1{font-size:29px}.brand-header p{font-size:11px}.theme-icon-button{width:38px;height:38px;right:3px;font-size:25px}.app{max-width:100%}.tabs{top:0}.card{border-radius:18px;padding:15px}.row{gap:8px}.seg span{padding:8px 4px;font-size:11px}.dashboard-title{font-size:21px}}
+@media(max-width:380px){.brand-header{gap:9px}.brand-mark{font-size:34px}.brand-header h1{font-size:25px}.theme-icon-button{width:34px;height:34px}.tabs button{font-size:13px}.seg span{font-size:10px;padding:8px 3px}}
+@media print{body{background:#fff!important;color:#111;padding:0;display:block}.app,.app.stats-active{width:100%;max-width:none}.tabs,#diaryView,.dash-actions,.stats-controls,.person-link{display:none!important}#statsView[hidden]{display:block!important}.dashboard-shell,.dashboard-panel,.chart-card,.rank-panel,.stat-card{box-shadow:none!important;border-color:#bbb!important;background:#fff!important;color:#111!important;break-inside:avoid}.dashboard-shell{border:0}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:220px}.table-wrap{overflow:visible}.stats-table{min-width:0;font-size:10px}.stats-table th,.stats-table td{white-space:normal;padding:4px;color:#111!important}.print-only{display:block}}
+.community-overview{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(280px,1.6fr);gap:14px;margin:0 0 14px}
+.community-count,.community-search{position:relative;border:1px solid #d9bd6077;border-radius:17px;background:linear-gradient(145deg,#08483d,#062d29);padding:17px 20px;box-shadow:0 9px 24px #0004}
+.community-count span,.community-count small{display:block;color:#c7d3c3}.community-count span{font-size:13px;font-weight:600}.community-count strong{display:block;margin:3px 0;color:#f3d777;font:700 36px/1.2 "DM Sans",Arial,sans-serif}.community-count small{font-size:11px}
+.community-search label{display:block;color:#f0d779;font-weight:700;margin:0 0 7px}.community-search input{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;background:#062b27;color:#f7f3e5;border:1px solid #6ca18a;font:500 15px "DM Sans",Arial,sans-serif}.user-search-results{position:absolute;z-index:6;top:calc(100% - 9px);left:17px;right:17px;padding:5px;border:1px solid #6ca18a;border-radius:12px;background:#062b27;box-shadow:0 12px 24px #0007;max-height:260px;overflow-y:auto}.user-search-results button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#f2f0dc;text-align:left;font-size:14px}.user-search-results button:hover{background:#0d493b}.user-search-results small{color:#c2d0bd;font-size:11px}
+.leaderboard-table tr.rank-1{background:rgba(222,183,77,.16)}.leaderboard-table tr.rank-2{background:rgba(192,208,198,.1)}.leaderboard-table tr.rank-3{background:rgba(192,127,75,.1)}.leaderboard-table .rank-number{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 7px;border:1px solid #d9bd6077;border-radius:50%;font-weight:800;color:#f3d777}.leaderboard-table tr.rank-1 .rank-number{background:#e5bd4c;color:#10251e}.leaderboard-table tr.rank-2 .rank-number{background:#c5d0c6;color:#10251e}.leaderboard-table tr.rank-3 .rank-number{background:#b87f51;color:#fff}.rank-highlight strong,.rank-highlight span,.rank-highlight small{display:block}.rank-highlight strong{font-size:19px}.rank-highlight small{font-size:12px;color:#c2d0bd;margin-top:5px}
+.profile-share-button{width:auto;margin:0 0 0 auto;padding:8px 13px;font-size:13px}.details-head .profile-heading{margin:0}
+.daily-record-list{display:grid;gap:12px;margin:12px 0}.daily-record-card{padding:15px;border:1px solid #779a7266;border-radius:15px;background:linear-gradient(145deg,#092f2b,#07382f);color:#e9ebde}.daily-record-card>header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #779a7255;padding-bottom:8px}.daily-record-card h3,.daily-record-card h4{margin:0;color:#f4d779}.daily-record-card>header>strong{color:#f4d779}.daily-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0}.daily-record-grid>div{display:grid;gap:2px}.daily-record-grid strong,.daily-record-text>strong{color:#f1d36c}.daily-record-grid span{overflow-wrap:anywhere}.daily-prayer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:9px 0 12px}.daily-prayer-record{display:flex;flex-direction:column}.daily-prayer-record strong{color:#f1d36c}.daily-prayer-record span{padding-left:10px;color:#c4d1c1;font-size:12px;overflow-wrap:anywhere}.daily-record-text{margin-top:9px}.daily-record-text p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.detailed-history-table{min-width:1800px;border-collapse:collapse;border:1px solid var(--dash-border)}.detailed-history-table th,.detailed-history-table td{border:1px solid var(--dash-border);padding:8px;vertical-align:top}.detailed-history-table td.history-reason{min-width:210px;white-space:normal;line-height:1.45}.leaderboard-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x}.leaderboard-scroll>.leaderboard-table{width:max-content;min-width:1180px;max-width:none}.today-diary-table{min-width:1180px;border-collapse:collapse;border:1px solid var(--dash-border)}.today-diary-table th,.today-diary-table td{border:1px solid var(--dash-border);vertical-align:top;white-space:normal;padding:8px}.today-diary-table td.today-namaz-cell,.today-diary-table td:nth-last-child(-n+2){min-width:145px}.today-diary-table td.today-namaz-cell,.today-diary-table td:nth-last-child(-n+2){text-align:left}.today-diary-table .no-today-entry{color:var(--dash-muted)}
+@media(max-width:560px){.daily-record-grid,.daily-prayer-grid{grid-template-columns:minmax(0,1fr)}.daily-record-card>header{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:560px){.community-overview{grid-template-columns:minmax(0,1fr);gap:9px}.community-count,.community-search{padding:13px 14px}.community-count strong{font-size:30px}.user-search-results{left:14px;right:14px}.profile-share-button{margin:0}}
+.dashboard-header{align-items:flex-start}
+body.cream-theme{color-scheme:light;background:#f5f7f5;color:#18362c}
+body.cream-theme .brand-header h1{color:#174239}body.cream-theme .brand-header p{color:#496258}body.cream-theme .theme-icon-button{background:#fff;color:#a97812;border-color:#d9c37c}body.cream-theme .theme-icon-button .sun-icon{display:block}body.cream-theme .theme-icon-button .moon-icon{display:none}
+body:not(.cream-theme) .theme-icon-button .moon-icon{display:block}
+body.cream-theme .tabs{background:#fff;border-color:#d8dfd7}body.cream-theme .tabs .g{background:#fff;color:#174239;border-color:#c6d3c8}
+body.cream-theme .tabs .tab-active{background:linear-gradient(135deg,#efd475,#d8a83e)!important;color:#17352e!important;border-color:#c49a38!important}
+body.cream-theme .card,body.cream-theme .dashboard-shell{background:#fff;color:#18362c;border-color:#d9e1da;box-shadow:0 8px 26px rgba(31,56,42,.07)}
+body.cream-theme .dashboard-shell{--dash-bg:#fff;--dash-card:#fff;--dash-ink:#18362c;--dash-muted:#52665a;--dash-border:#d4ded5;--dash-shadow:0 5px 16px rgba(36,57,43,.06)}
+body.cream-theme .card h2,body.cream-theme .dashboard-title,body.cream-theme .rank-panel h3{color:#12443a}body.cream-theme .dashboard-title small,body.cream-theme .stats-footnote{color:#526b61}
+body.cream-theme label.f,body.cream-theme .stats-controls label{color:#415a50}body.cream-theme .pn{color:#174239}body.cream-theme .task{color:#17352e;border-color:#d9e3d8}
+body.cream-theme .seg span{background:#f4f6ef;border-color:#b7c6b9;color:#344f44}body.cream-theme .seg span+span{border-color:#b7c6b9}body.cream-theme .seg span.j.on,body.cream-theme .seg span.a.on,body.cream-theme .seg span.q.on,body.cream-theme .seg span.n.on{background:#efd475;color:#17352e;border-color:#c49a38}
+body.cream-theme #msg{color:#174239}body.cream-theme .box{border-color:#9b8754;color:#17352e}
+body.cream-theme .rank-panel,body.cream-theme .community-count,body.cream-theme .community-search{background:#fff;border-color:#d9e1da;color:#18362c}
+body.cream-theme .stats-state-card{background:#fffdf7;border-color:#d4dccf;color:#344b40}
+body.cream-theme .community-count span,body.cream-theme .community-count small,body.cream-theme .user-search-results small{color:#526b61}body.cream-theme .community-search label{color:#69501b}body.cream-theme .community-search input{background:#fff;color:#17352e;border-color:#cdbd8e}
+body.cream-theme .user-search-results{background:#fff;border-color:#cbd8ce}body.cream-theme .user-search-results button{color:#18362c}body.cream-theme .user-search-results button:hover{background:#eff5f0}
+body.cream-theme .stat-card,body.cream-theme .stats-table{background:#fff;color:#17352e;border-color:#d9dfd2}body.cream-theme .stat-card .label,body.cream-theme .stats-table td{color:#344b40}body.cream-theme .stat-card .value{color:#12443a}body.cream-theme .stats-table th{background:#e8f1e9;color:#12443a;border-color:#cbd8ce}body.cream-theme .stats-table td{border-color:#d9dfd2}body.cream-theme .stats-table tr:hover{background:#f7f4eb}
+body.cream-theme .person-link{color:#176d58}body.cream-theme .rank-highlight{color:#805d12}body.cream-theme .rank-highlight small{color:#526b61}
+body.cream-theme .daily-record-card{background:#fffdf7;color:#17352e;border-color:#e3d9bf}body.cream-theme .daily-record-card h3,body.cream-theme .daily-record-card h4,body.cream-theme .daily-record-card>header>strong,body.cream-theme .daily-record-grid strong,body.cream-theme .daily-record-text>strong,body.cream-theme .daily-prayer-record strong{color:#12443a}body.cream-theme .daily-prayer-record span{color:#526b61}
+body.cream-theme input,body.cream-theme textarea{background:#fff;color:#17352e;border-color:#cdbd8e}body.cream-theme .performance-change.up{color:#087b4b}body.cream-theme .performance-change.down{color:#b63b30}body.cream-theme .performance-change.neutral{color:#68766c}
+.share-pdf-dialog{width:min(92vw,430px);padding:22px;border:1px solid #d9bd6077;border-radius:18px;background:#073a32;color:#f4f1df;box-shadow:0 24px 80px #0008}.share-pdf-dialog::backdrop{background:#031d1ccc}.share-pdf-dialog h2{margin:0;color:#f4d779}.share-pdf-dialog p{color:#c4d1c1}.share-pdf-dialog label{display:block;margin:12px 0 5px;color:#f4d779;font-weight:700}.share-pdf-dialog select{width:100%;padding:11px;border:1px solid #6ca18a;border-radius:10px;background:#062b27;color:#f7f3e5}.share-pdf-dialog .pdf-dialog-help{font-size:12px}.share-pdf-dialog form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.share-pdf-dialog button{width:auto;margin:0;padding:9px 14px;font-size:14px}
+body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d4ded5}body.cream-theme .share-pdf-dialog h2,body.cream-theme .share-pdf-dialog label{color:#12443a}body.cream-theme .share-pdf-dialog p{color:#526b61}body.cream-theme .share-pdf-dialog select{background:#fff;color:#18362c;border-color:#cbd8ce}
+#pdfPrintView{display:none}
+@media print{body.pdf-print-mode{display:block;padding:0;background:#fff;color:#172e28}.pdf-print-mode>*:not(#pdfPrintView){display:none!important}#pdfPrintView{display:block!important;width:100%;padding:24px;font-family:Arial,sans-serif;color:#172e28}.pdf-report-head{border-bottom:3px solid #d6ae4a;padding-bottom:12px;margin-bottom:16px}.pdf-report-head h1{margin:0;color:#06483d;font:700 25px Arial,sans-serif}.pdf-report-head p{margin:4px 0;color:#526b61}.pdf-report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 20px}.pdf-report-summary>div{padding:9px;border:1px solid #d9dfd3;border-radius:8px}.pdf-report-summary strong,.pdf-report-summary span{display:block}.pdf-report-summary strong{font-size:10px;color:#617169}.pdf-report-summary span{font-size:15px;font-weight:700;color:#06483d}.pdf-report-day{border:1px solid #cbd8cf;border-radius:10px;padding:12px;margin:0 0 12px;break-inside:avoid}.pdf-report-day h2{font:700 16px Arial,sans-serif;color:#06483d;border-bottom:1px solid #d9dfd3;padding-bottom:6px}.pdf-report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0}.pdf-report-metrics>div{padding:5px;background:#f3f6ee;border-radius:5px}.pdf-report-metrics strong,.pdf-report-metrics span{display:block}.pdf-report-metrics strong{font-size:8px;color:#617169}.pdf-report-metrics span{font-size:10px;font-weight:700;color:#06483d}.pdf-report-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 14px;font-size:10px}.pdf-report-day p{font-size:10px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.pdf-report-day strong{color:#12443a}.pdf-report-prayers{margin-top:7px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;font-size:10px}.pdf-report-prayers span{display:block;color:#55695e;font-size:9px;padding-left:8px}.pdf-report-foot{margin-top:16px;padding-top:8px;border-top:1px solid #d9dfd3;font-size:9px;color:#6b786f}}
+@page{size:297mm 210mm;margin:8mm}
+@media print{#pdfPrintView{padding:0!important}.pdf-history-head{margin:0 0 8px;padding:0 0 7px;border-bottom:2px solid #d5af50}.pdf-history-head h1{margin:0;color:#073d35;font:700 18px Arial,sans-serif}.pdf-history-head p{margin:3px 0;color:#344c43;font:10px Arial,sans-serif}.pdf-history-table{width:100%;table-layout:fixed;border-collapse:collapse;font:6.5px/1.2 Arial,sans-serif;color:#152d26}.pdf-history-table th,.pdf-history-table td{border:1px solid #87998d;padding:3px;vertical-align:top;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}.pdf-history-table thead{display:table-header-group}.pdf-history-table th{background:#073d35;color:#fff8e6;font-weight:700}.pdf-history-table tbody tr{break-inside:avoid;page-break-inside:avoid}.pdf-history-table .day-col{font-weight:700;color:#073d35}.pdf-history-table .prayer-cell div{margin:0 0 2px}.pdf-history-table .prayer-cell small{font-size:6px;color:#56675e}.pdf-history-table .not-submitted{color:#7c4a3b;font-style:italic;text-align:center}.pdf-history-table .activity-col,.pdf-history-table .note-col{font-size:6.5px}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-<h1>روزانہ کی ڈائری</h1>
+<header class="brand-header"><div class="brand-mark" aria-hidden="true">📖</div><div><h1>Daily Diary</h1><p>Plan <span>•</span> Reflect <span>•</span> Improve</p></div><button type="button" id="themeToggle" class="theme-icon-button" aria-label="Switch to cream theme" title="Switch to cream theme" aria-pressed="false"><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.8 8.8 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"></path><path d="M16.7 3.2v3.1m-1.55-1.55h3.1"></path></svg><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.55 4.55l1.56 1.56m11.78 11.78 1.56 1.56m0-14.9-1.56 1.56M6.11 17.89l-1.56 1.56"></path></svg></button></header>
 
-<div class="tabs" role="tablist" aria-label="صفحہ منتخب کریں">
-  <button type="button" id="diaryTab" class="s tab-active" role="tab" aria-selected="true">ڈائری</button>
-  <button type="button" id="statsTab" class="g" role="tab" aria-selected="false">اعداد و شمار</button>
+<div class="tabs" role="tablist" aria-label="Choose a page">
+  <button type="button" id="diaryTab" class="s tab-active" role="tab" aria-selected="true">📖 &nbsp; Daily Diary</button>
+  <button type="button" id="statsTab" class="g" role="tab" aria-selected="false">▥ &nbsp; Statistics</button>
 </div>
 
 <section id="diaryView">
 
 <div class="card">
   <div class="row">
-    <div><label class="f">نام</label><input id="name" placeholder="اپنا نام لکھیں"></div>
-    <div style="max-width:90px"><label class="f">دن</label><input id="day" type="number" min="1" dir="ltr"></div>
+    <div><label class="f">Name</label><input id="name" placeholder="Enter your name"></div>
+    <div style="max-width:90px"><label class="f">Day</label><input id="day" type="number" min="1" dir="ltr"></div>
   </div>
-  <label class="f" style="margin-top:8px">تاریخ</label><input id="date" type="date" dir="ltr">
-  <label class="f" style="margin-top:8px">پہلے دن کی تاریخ (اختیاری)</label><input id="start" type="date" dir="ltr">
+  <label class="f" style="margin-top:8px">Date</label><input id="date" type="date" dir="ltr">
+  <label class="f" style="margin-top:8px">First day date (optional)</label><input id="start" type="date" dir="ltr">
 </div>
 
 <div class="card" id="tasks"></div>
 
-<div class="card"><h2>نماز</h2><div id="prayers"></div></div>
+<div class="card prayer-card"><h2>Daily Prayers</h2><div id="prayers"></div></div>
 
 <div class="card">
-  <h2>موبائل اسکرین ٹائم (Mobile Screen Time)</h2>
+  <h2>Mobile Screen Time</h2>
   <div class="sm">
-    <div><label class="f" for="sh">گھنٹے</label><input id="sh" type="number" min="0" value="0" dir="ltr"></div>
-    <div><label class="f" for="smin">منٹ</label><input id="smin" type="number" min="0" max="59" value="0" dir="ltr"></div>
+    <div><label class="f" for="sh">Hours</label><input id="sh" type="number" min="0" value="0" dir="ltr"></div>
+    <div><label class="f" for="smin">Minutes</label><input id="smin" type="number" min="0" max="59" value="0" dir="ltr"></div>
   </div>
-  <div class="f" id="screenTimeTotal" style="font-size:13px;color:var(--mut)">کل اسکرین ٹائم: 0 منٹ</div>
-  <label class="f" for="note" style="margin-top:8px">نوٹ (اختیاری)</label>
+  <div class="f" id="screenTimeTotal" style="font-size:13px;color:var(--mut)">Total screen time: 0 minutes</div>
+  <label class="f" for="note" style="margin-top:8px">Note (optional)</label>
   <textarea id="note" rows="2"></textarea>
 </div>
 
 <div class="card">
-  <h2>نیند اور روزانہ کا شیڈول</h2>
-  <label class="f" for="wakeTime">صبح اٹھنے کا وقت</label><input id="wakeTime" type="time" dir="ltr">
-  <label class="f" for="sleepTime" style="margin-top:8px">رات سونے کا وقت</label><input id="sleepTime" type="time" dir="ltr">
-  <div class="f" id="sleepDuration" style="font-size:13px;color:var(--mut);margin-top:6px">اٹھنے اور سونے کا وقت منتخب کریں۔</div>
+  <h2>Sleep and Daily Schedule</h2>
+  <label class="f" for="wakeTime">Wake-up time</label><input id="wakeTime" type="time" dir="ltr">
+  <label class="f" for="sleepTime" style="margin-top:8px">Bedtime</label><input id="sleepTime" type="time" dir="ltr">
+  <div class="f" id="sleepDuration" style="font-size:13px;color:var(--mut);margin-top:6px">Choose a wake-up and bedtime.</div>
 </div>
 
 <div class="card">
-  <h2>آج میں نے کیا کیا؟</h2>
-  <label class="f" for="activities">آج کے دن کی سرگرمیاں اور اہم کام لکھیں۔</label>
-  <textarea id="activities" rows="6" placeholder="آج کی سرگرمیاں، کام، پڑھائی یا اہم واقعات لکھیں۔"></textarea>
+  <h2>What did I do today?</h2>
+  <label class="f" for="activities">Write down today's activities and important tasks.</label>
+  <textarea id="activities" rows="6" placeholder="Add today's activities, work, study, or important moments..."></textarea>
 </div>
 
-<button class="p" id="mk">تصویر بنائیں / شیئر کریں</button>
+<button class="p" id="mk">Create and Share Diary Image</button>
 <button class="s" id="sv">Save</button>
 <div id="msg"></div>
 <canvas id="cv"></canvas>
 <img id="appDownloadQr" src="./assets/app-download-qr.png" alt="" hidden>
 
-<button class="g" id="rs">نیا دن (ری سیٹ)</button>
+<button class="g" id="rs">New Day / Reset</button>
 </section>
 
 <section id="statsView" hidden>
   <div class="dashboard-shell">
     <header class="dashboard-header">
-      <h2 class="dashboard-title">Analytics Dashboard <small>روزانہ ڈائری کی کارکردگی کا خلاصہ</small></h2>
-      <div class="dash-actions"><button type="button" class="g" id="themeToggle">ڈارک موڈ</button><button type="button" class="g" id="exportStats">CSV برآمد</button><button type="button" class="g" id="printStats">پرنٹ</button><button type="button" class="s" id="refreshStats">تازہ کریں</button></div>
+      <h2 class="dashboard-title">Community Statistics &amp; Leaderboard <small>Find users and compare today's performance</small></h2>
     </header>
-    <div class="dashboard-panel">
-    <div class="stats-controls">
-      <div><label for="datePreset">مدت</label><select id="datePreset">
-        <option value="today">آج</option><option value="7">گزشتہ 7 دن</option><option value="30">گزشتہ 30 دن</option><option value="month">اس ماہ</option><option value="3months">گزشتہ 3 ماہ</option><option value="all" selected>تمام وقت</option><option value="custom">مخصوص تاریخیں</option>
-      </select></div>
-      <div id="customFromWrap" hidden><label for="customFrom">سے</label><input id="customFrom" type="date" dir="ltr"></div>
-      <div id="customToWrap" hidden><label for="customTo">تک</label><input id="customTo" type="date" dir="ltr"></div>
-      <div><label for="personFilter">شخص</label><select id="personFilter"><option value="">تمام افراد</option></select></div>
-      <div><label for="searchPerson">نام تلاش کریں</label><input id="searchPerson" type="search" placeholder="نام لکھیں"></div>
-      <div><label for="sortStats">ترتیب</label><select id="sortStats"><option value="name">نام</option><option value="days">دنوں کی تعداد</option><option value="recent">تازہ ترین اندراج</option></select></div>
-      <div><label for="trendGranularity">رجحان</label><select id="trendGranularity"><option value="day">روزانہ</option><option value="week">ہفتہ وار</option><option value="month">ماہانہ</option></select></div>
-      <div><label for="compareOne">موازنہ 1</label><select id="compareOne"><option value="">فرد منتخب کریں</option></select></div>
-      <div><label for="compareTwo">موازنہ 2</label><select id="compareTwo"><option value="">فرد منتخب کریں</option></select></div>
+    <div id="communityDashboard">
+      <div class="community-overview">
+        <div class="community-count"><span>Registered users</span><strong id="totalUserCount">0</strong><small>Users with saved diary records</small></div>
+        <div class="community-search"><label for="searchPerson">Find a user</label><input id="searchPerson" type="search" placeholder="Search by name" autocomplete="off"><div id="userSearchResults" class="user-search-results" hidden></div></div>
+      </div>
+      <div class="rank-layout">
+        <div class="rank-panel"><h3>Leaderboard — Today's score</h3><p class="stats-footnote">All users with saved records are listed. Users without a diary entry today appear with no score.</p><div id="rankingArea" class="ranking-content"></div></div>
+      </div>
     </div>
-    </div>
-    <div class="stats-grid" id="overallStats"></div>
-    <div class="rank-layout">
-      <div class="rank-panel"><h3>بہترین کارکردگی</h3><div id="topPerformer" class="rank-highlight">—</div><p class="stats-footnote">قرآن، لیکچر اور جماعت کی دستیاب فیصد کا اوسط</p></div>
-      <div class="rank-panel"><h3>افراد کی درجہ بندی</h3><div class="table-wrap" id="rankingArea"></div></div>
-    </div>
-    <div class="analytics-grid">
-      <article class="chart-card"><h3>نماز کی مجموعی تقسیم</h3><div class="chart-wrap"><canvas id="prayerDonut"></canvas></div></article>
-      <article class="chart-card"><h3>ہر نماز کی کارکردگی</h3><div class="chart-wrap"><canvas id="prayerBars"></canvas></div></article>
-      <article class="chart-card wide"><h3>قرآن، لیکچر اور جماعت کا رجحان</h3><div class="chart-wrap"><canvas id="performanceTrend"></canvas></div></article>
-      <article class="chart-card"><h3>قرآن اور لیکچر تکمیل</h3><div class="chart-wrap"><canvas id="completionDonut"></canvas></div></article>
-      <article class="chart-card"><h3>روزانہ موبائل اسکرین ٹائم</h3><div class="chart-wrap"><canvas id="screenTimeTrend"></canvas></div></article>
-      <article class="chart-card"><h3>روزانہ نیند کے گھنٹے</h3><div class="chart-wrap"><canvas id="sleepTrend"></canvas></div></article>
-      <article class="chart-card wide"><h3>فرد کے لحاظ سے قرآن اور لیکچر</h3><div class="chart-wrap"><canvas id="personBars"></canvas></div></article>
-      <article class="chart-card wide"><h3>دو افراد کا موازنہ</h3><div class="chart-wrap"><canvas id="compareChart"></canvas></div></article>
-    </div>
-    <div id="statsState" class="state stats-state-card">تازہ ترین اعداد و شمار حاصل کرنے کے لیے تازہ کریں۔</div>
-    <div id="statsTableArea" hidden></div>
+    <div id="statsState" class="state stats-state-card">Loading saved records...</div>
     <div id="personDetails" hidden></div>
-    <div class="print-only">یہ رپورٹ منتخب فلٹرز اور Google Sheets سے موصولہ ریکارڈز پر مبنی ہے۔</div>
   </div>
 </section>
 </div>
+<div id="pdfPrintView" aria-hidden="true"></div>
+<dialog id="sharePdfDialog" class="share-pdf-dialog">
+  <form method="dialog" id="sharePdfForm">
+    <h2>Share profile as PDF</h2>
+    <p>Select how many recent days to include.</p>
+    <label for="sharePdfDays">Record period</label>
+    <select id="sharePdfDays"><option value="7">Last 7 days</option><option value="12">Last 12 days</option><option value="22">Last 22 days</option><option value="40">Last 40 days</option></select>
+    <p class="pdf-dialog-help">Choose “Save as PDF” in the print panel, then share the saved file.</p>
+    <div><button type="button" class="g" id="cancelPdfShare">Cancel</button><button type="submit" class="p">Create PDF</button></div>
+  </form>
+</dialog>
 
 <script>
 const $=id=>document.getElementById(id);
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwaP8LmIYPe4QUu692L6nJmhVhhKJhPHf-_R09HJ4ASvu8rJgK43Bob1FkJUtParJP8ow/exec";
 const APP_DOWNLOAD_URL="https://dailydairyapp.netlify.app/daily-diary.apk";
-const PR=["فجر","ظہر","عصر","مغرب","عشاء"];
+const PR=["Fajr","Zuhr","Asr","Maghrib","Isha"];
 const T=[
- {k:"quran",t:"قرآن: کم از کم ایک رکوع، ترجمہ اور تفسیر کے ساتھ"},
- {k:"lecture",t:"لیکچر"}
+ {k:"quran",t:"Quran: Read at least one ruku with translation and commentary"},
+ {k:"lecture",t:"Lecture"}
 ];
-const mk=()=>({quran:0,lecture:0,p:PR.map(()=>({s:"n",r:""}))});
+const mk=()=>({quran:0,lecture:0,p:PR.map(()=>({s:"",r:""}))});
 let S=mk();
 let saving=false;
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LBL={j:"جماعت کے ساتھ",a:"اکیلے",n:"نہیں پڑھی"};
+const LBL={j:"With Jamaat",a:"Alone",q:"Qaza",n:"Not performed"};
 
 function render(){
   const box=$("tasks");box.innerHTML="";
@@ -233,13 +278,13 @@ function render(){
     const p=S.p[i],w=document.createElement("div");w.className="pb";
     w.innerHTML='<div class="pn">'+n+'</div>';
     const sg=document.createElement("div");sg.className="seg";
-    ["j","a","n"].forEach(k=>{
+    ["j","a","q","n"].forEach(k=>{
       const s=document.createElement("span");s.className=k+(p.s===k?" on":"");s.textContent=LBL[k];
       s.onclick=()=>{p.s=k;if(k==="j")p.r="";render()};sg.appendChild(s);
     });
     w.appendChild(sg);
-    if(p.s!=="j"){
-      const r=document.createElement("input");r.className="rs";r.placeholder=p.s==="a"?"اکیلے پڑھنے کی وجہ لکھیں (ضروری)":"نماز نہ پڑھنے کی وجہ لکھیں (ضروری)";r.value=p.r;
+    if(p.s&&p.s!=="j"){
+      const r=document.createElement("input");r.className="rs";r.placeholder=p.s==="a"?"Reason for praying alone (required)":p.s==="q"?"Reason for Qaza (required)":"Reason for not performing (required)";r.value=p.r;
       r.oninput=()=>{p.r=r.value};w.appendChild(r);
     }
     pb.appendChild(w);
@@ -249,9 +294,7 @@ function render(){
 function init(){
   $("name").value=ls.get("name","");
   $("start").value=ls.get("start","");
-  $("date").value=new Date().toISOString().slice(0,10);
-  if(ls.get("analyticsTheme","")==="dark")$("app").classList.add("analytics-dark");
-  $("themeToggle").textContent=$("app").classList.contains("analytics-dark")?"لائٹ موڈ":"ڈارک موڈ";
+  $("date").value=ymd(new Date());
   calcDay();render();updateScreenTime();updateSleepDuration();
 }
 function calcDay(){
@@ -263,16 +306,16 @@ $("start").onchange=()=>{ls.set("start",$("start").value);calcDay()};
 $("name").oninput=()=>ls.set("name",$("name").value);
 
 function screenTimeMin(){return (parseInt($("sh").value)||0)*60+(parseInt($("smin").value)||0)}
-function updateScreenTime(){const m=screenTimeMin();$("screenTimeTotal").textContent="کل اسکرین ٹائم: "+(m===0?"0 منٹ":fmt(m));}
+function updateScreenTime(){const m=screenTimeMin();$("screenTimeTotal").textContent="Total screen time: "+(m===0?"0 minutes":fmt(m));}
 function time12(value){if(!value)return "";const [h,m]=value.split(":").map(Number),ampm=h<12?"AM":"PM",hour=h%12||12;return hour+":"+String(m).padStart(2,"0")+" "+ampm}
 function sleepMinutes(){const sleep=$("sleepTime").value,wake=$("wakeTime").value;if(!sleep||!wake)return null;const [sh,sm]=sleep.split(":").map(Number),[wh,wm]=wake.split(":").map(Number);return (wh*60+wm-(sh*60+sm)+1440)%1440}
-function updateSleepDuration(){const mins=sleepMinutes();$("sleepDuration").textContent=mins===null?"اٹھنے اور سونے کا وقت منتخب کریں۔":"کل نیند: "+fmt(mins);}
+function updateSleepDuration(){const mins=sleepMinutes();$("sleepDuration").textContent=mins===null?"Choose a wake-up and bedtime.":"Total sleep: "+fmt(mins);}
 $("sh").oninput=updateScreenTime;$("smin").oninput=updateScreenTime;
 $("wakeTime").oninput=updateSleepDuration;$("sleepTime").oninput=updateSleepDuration;
-function fmt(m){if(m===0)return "0 منٹ";const h=Math.floor(m/60),n=m%60;return (h?h+" گھنٹہ":"")+(h&&n?" ":"")+(n?n+" منٹ":"")}
+function fmt(m){if(m===0)return "0 min";const h=Math.floor(m/60),n=m%60;return (h?h+" hr":"")+(h&&n?" ":"")+(n?n+" min":"")}
 function msg(t){$("msg").textContent=t}
 function check(){
-  for(let i=0;i<5;i++){const q=S.p[i];if(q.s!=="j"&&!q.r.trim()){msg(PR[i]+(q.s==="a"?" اکیلے پڑھی ہے":" نہیں پڑھی")+"، براہ کرم وجہ لکھیں۔");return false}}
+  for(let i=0;i<5;i++){const q=S.p[i];if(q.s&&q.s!=="j"&&!q.r.trim()){msg("Please enter a reason for "+PR[i]+(q.s==="a"?" prayed alone.":q.s==="q"?" marked Qaza.":" not performed."));return false}}
   return true;
 }
 
@@ -290,7 +333,8 @@ function normalizeRecord(raw){
     item=item&&typeof item==="object"?item:{};
     const s=field(item,["s","status"])||field(raw,[en,en+" status",en+" s","p"+(i+1),"p"+(i+1)+" status"]);
     const r=field(item,["r","reason"])||field(raw,[en+" reason",en+" r","p"+(i+1)+" reason","reason "+en]);
-    return {s:normalizeStatus(s),r:String(r??"").trim()};
+    const reason=String(r??"").trim(),status=normalizeStatus(s);
+    return {s:status==="n"&&/qaza/i.test(reason)?"q":status,r:reason};
   });
   const dateRaw=field(raw,["date","diary date"]);
   const date=String(dateRaw??"").trim();
@@ -309,152 +353,134 @@ function normalizeRecord(raw){
     note:String(field(raw,["note","notes"])??"").trim()
   };
 }
-function normalizeStatus(v){
-  const s=String(v??"").trim().toLowerCase();if(["j","jamaat","jamaat ke sath","جماعت","جماعت کے ساتھ"].includes(s))return "j";
-  if(["a","akele","alone","اکیلے"].includes(s))return "a";
-  if(["n","nahi","not prayed","نہیں","نہیں پڑھی"].includes(s))return "n";return "";
-}
-function normalizeFlag(v){if(v===true||v===1)return 1;if(v===false||v===0||v==null||v==="")return v===""?null:0;const s=String(v).trim().toLowerCase();if(["1","true","yes","y","✅","✔","ہاں"].includes(s))return 1;if(["0","false","no","n","❌","✗","نہیں"].includes(s))return 0;return null}
+function normalizeStatus(v){const s=String(v??"").trim().toLowerCase();if(["j","jamaat","jamaat ke sath","\u062c\u0645\u0627\u0639\u062a","\u062c\u0645\u0627\u0639\u062a \u06a9\u06d2 \u0633\u0627\u062a\u06be"].includes(s))return "j";if(["a","akele","alone","\u0627\u06a9\u06cc\u0644\u06d2"].includes(s))return "a";if(s==="q"||s.includes("qaza"))return "q";if(["n","nahi","not prayed","not performed","did not perform","\u0646\u06c1\u06cc\u06ba","\u0646\u06c1\u06cc\u06ba \u067e\u0691\u06be\u06cc"].includes(s))return "n";return ""}
+function normalizeFlag(v){if(v===true||v===1)return 1;if(v===false||v===0||v==null||v==="")return v===""?null:0;const s=String(v).trim().toLowerCase();if(["1","true","yes","y","\u2705","\u2714","\u06c1\u0627\u06ba"].includes(s))return 1;if(["0","false","no","n","\u274c","\u2717","\u0646\u06c1\u06cc\u06ba"].includes(s))return 0;return null}
 function toNumber(v){if(v===null||v===undefined||String(v).trim()==="")return null;const n=Number(v);return Number.isFinite(n)?n:null}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ymd(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-function rangeForFilter(){
-  const preset=$("datePreset").value,now=new Date(),today=ymd(now);let from="",to=today;
-  if(preset==="today")from=today;
-  else if(preset==="7"||preset==="30"){const start=new Date(now);start.setDate(start.getDate()-Number(preset)+1);from=ymd(start)}
-  else if(preset==="month")from=ymd(new Date(now.getFullYear(),now.getMonth(),1));
-  else if(preset==="3months"){const start=new Date(now);start.setMonth(start.getMonth()-3);from=ymd(start)}
-  else if(preset==="custom"){from=$("customFrom").value;to=$("customTo").value;if(!from||!to||from>to)return {invalid:true}}
-  else to="9999-12-31";
-  return {from,to};
-}
-function dateFilteredRecords(){const range=rangeForFilter();return {range,records:range.invalid?[]:allRecords.filter(r=>r.date>=range.from&&r.date<=range.to)}}
-function filteredRecords(){
-  const base=dateFilteredRecords(),person=$("personFilter").value,search=$("searchPerson").value.trim().toLocaleLowerCase();
-  if(base.range.invalid)return base;
-  return {range:base.range,records:base.records.filter(r=>(!person||r.name===person)&&(!search||r.name.toLocaleLowerCase().includes(search)))};
-}
-function pct(n,d){return d?((100*n/d).toFixed(1).replace(/\.0$/,""))+"%":"—"}
+function pct(n,d){return d?((100*n/d).toFixed(1).replace(/\.0$/,""))+"%":"N/A"}
 function average(values){const a=values.filter(v=>v!==null&&Number.isFinite(v));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
-function minutesText(m){if(m===null||m===undefined)return "—";const n=Math.round(m);return Math.floor(n/60)+" گھنٹے "+(n%60)+" منٹ"}
+function minutesText(m){if(m===null||m===undefined)return "N/A";const n=Math.round(m);return Math.floor(n/60)+" hr "+(n%60)+" min"}
 function personNames(records){return [...new Set(records.map(r=>r.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function prayerCounts(records){const out={j:0,a:0,n:0,total:0};records.forEach(r=>r.p.forEach(p=>{if(p.s){out[p.s]++;out.total++}}));return out}
-function overallCards(records){
-  const q=records.filter(r=>r.quran!==null),l=records.filter(r=>r.lecture!==null),pc=prayerCounts(records),social=average(records.map(r=>r.social)),sleep=average(records.map(r=>r.sleepDurationMinutes)),activityDays=records.filter(r=>r.activities.trim()).length;
-  const cards=[
-    ["کل رجسٹرڈ افراد",personNames(records).length],
-    ["کل ڈائری اندراجات",records.length],
-    ["اوسط قرآن تکمیل",pct(q.reduce((n,r)=>n+r.quran,0),q.length)],
-    ["اوسط لیکچر تکمیل",pct(l.reduce((n,r)=>n+r.lecture,0),l.length)],
-    ["نماز جماعت",pct(pc.j,pc.total)],
-    ["نماز اکیلے",pct(pc.a,pc.total)],
-    ["نماز نہیں",pct(pc.n,pc.total)],
-    ["اوسط موبائل اسکرین ٹائم",minutesText(social)],
-    ["اوسط نیند",minutesText(sleep)],
-    ["سرگرمیوں والے دن",activityDays]
-  ];
-  $("overallStats").innerHTML=cards.map(([label,value])=>'<div class="stat-card"><div class="label">'+esc(label)+'</div><div class="value">'+esc(value)+'</div></div>').join("");
+function isDatedDiaryEntry(record){return /^\d{4}-\d{2}-\d{2}$/.test(record.date)}
+function uniqueDiaryRecords(records){const unique=new Map();records.forEach((record,index)=>{const key=record.name&&record.date?record.name.toLocaleLowerCase()+"|"+record.date:"row|"+index;unique.set(key,record)});return [...unique.values()]}
+function prayerCounts(records){const out={j:0,a:0,q:0,n:0,total:0};records.forEach(r=>r.p.forEach(p=>{if(p.s&&Object.prototype.hasOwnProperty.call(out,p.s)){out[p.s]++;out.total++}}));return out}
+function updateCommunityCount(){$("totalUserCount").textContent=personNames(allRecords).length.toLocaleString()}
+function renderUserSearchResults(){
+  const box=$("userSearchResults"),query=$("searchPerson").value.trim().toLocaleLowerCase();
+  if(!query){box.hidden=true;box.innerHTML="";return}
+  const matches=personNames(allRecords).filter(name=>name.toLocaleLowerCase().includes(query)).slice(0,10);
+  box.hidden=false;
+  box.innerHTML=matches.length?matches.map(name=>'<button type="button" data-find-user="'+esc(name)+'"><strong>'+esc(name)+'</strong><small>Open performance profile</small></button>').join(""):'<div class="state">No users match that name.</div>';
+  box.querySelectorAll("[data-find-user]").forEach(button=>button.onclick=()=>selectPerson(button.dataset.findUser));
 }
-function personSummary(records){
-  const q=records.filter(r=>r.quran!==null),l=records.filter(r=>r.lecture!==null),pc=prayerCounts(records);
-  const recent=records.reduce((d,r)=>r.date>d?r.date:d,"");return {days:records.length,recent,quran:pct(q.reduce((n,r)=>n+r.quran,0),q.length),lecture:pct(l.reduce((n,r)=>n+r.lecture,0),l.length),jamaat:pct(pc.j,pc.total),akele:pct(pc.a,pc.total),nahi:pct(pc.n,pc.total),social:average(records.map(r=>r.social)),pc};
+function recordPerformance(record){
+  const prayerPoints={j:2,a:1,q:-1,n:-3},prayerScores=record.p.filter(p=>Object.prototype.hasOwnProperty.call(prayerPoints,p.s)).map(p=>((prayerPoints[p.s]+3)/5)*100);
+  const namaz=average(prayerScores),quran=record.quran===null?null:record.quran*100,lecture=record.lecture===null?null:record.lecture*100;
+  const tasks=average([quran,lecture]);
+  const scheduleFields=Number(Boolean(record.wakeTime))+Number(Boolean(record.sleepTime));
+  const schedule=scheduleFields===2?100:scheduleFields===1?50:null;
+  const screen=record.social===null?null:Math.max(0,Math.min(100,100-record.social/240*100));
+  const categories={namaz,tasks,quran,lecture,schedule,screen},available=Object.values(categories).filter(value=>value!==null);
+  return {overall:average(available),...categories,prayerPoints:record.p.reduce((sum,p)=>sum+(prayerPoints[p.s]||0),0),prayerCount:prayerScores.length};
 }
-function updatePersonOptions(){
-  const select=$("personFilter"),current=select.value,names=personNames(allRecords);
-  select.innerHTML='<option value="">تمام افراد</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
-  if(names.includes(current))select.value=current;
-  [["compareOne","فرد منتخب کریں"],["compareTwo","فرد منتخب کریں"]].forEach(([id,placeholder])=>{const s=$(id),v=s.value;s.innerHTML='<option value="">'+placeholder+'</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");if(names.includes(v))s.value=v});
+function scoreBreakdown(records){
+  const rows=records.filter(isDatedDiaryEntry).map(recordPerformance),categories={};
+  ["namaz","tasks","quran","lecture","schedule","screen"].forEach(key=>categories[key]=average(rows.map(row=>row[key])));
+  return {...categories,overall:average(rows.map(row=>row.overall)),prayerCounts:prayerCounts(records)};
 }
-function uniqueDiaryRecords(records){
-  const unique=new Map();records.forEach((r,i)=>{const key=r.name&&r.date?(r.name.toLocaleLowerCase()+"|"+r.date):"row|"+i;unique.set(key,r)});return [...unique.values()];
+function yesterdayKey(date){const d=new Date(date+"T00:00:00");d.setDate(d.getDate()-1);return ymd(d)}
+function percentageChange(current,previous){
+  if(current===null||previous===null)return {kind:"neutral",text:"No previous-day record"};
+  if(previous===0)return current===0?{kind:"neutral",text:"0% vs yesterday"}:{kind:"up",text:"Improved from 0"};
+  const change=(current-previous)/Math.abs(previous)*100;
+  return {kind:change>0?"up":change<0?"down":"neutral",text:(change>0?"+":"")+change.toFixed(1)+"% vs yesterday"};
 }
-function renderTable(records){
-  const groups=new Map();records.forEach(r=>{if(!r.name)return;if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r)});
-  const rows=[...groups].map(([name,rs])=>({name,rs,summary:personSummary(rs)}));const sort=$("sortStats").value;
-  rows.sort((a,b)=>sort==="days"?b.summary.days-a.summary.days:sort==="recent"?b.summary.recent.localeCompare(a.summary.recent):a.name.localeCompare(b.name));
-  $("statsTableArea").innerHTML='<div class="table-wrap"><table class="stats-table"><thead><tr><th>نام</th><th>کل دن</th><th>قرآن %</th><th>لیکچر %</th><th>جماعت %</th><th>اکیلے %</th><th>نہیں %</th><th>اوسط موبائل اسکرین ٹائم</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><button class="person-link" type="button" data-person="'+esc(x.name)+'">'+esc(x.name)+'</button></td><td>'+x.summary.days+'</td><td>'+x.summary.quran+'</td><td>'+x.summary.lecture+'</td><td>'+x.summary.jamaat+'</td><td>'+x.summary.akele+'</td><td>'+x.summary.nahi+'</td><td>'+minutesText(x.summary.social)+'</td></tr>').join("")+'</tbody></table></div>';
-  $("statsTableArea").querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>{selectedPerson=b.dataset.person;$("personFilter").value=selectedPerson;renderStats()});
-}
-function statusLabel(s){return s==="j"?"جماعت":s==="a"?"اکیلے":s==="n"?"نہیں":"—"}
-function renderPersonDetails(records,name){
-  const rs=records.filter(r=>r.name===name).sort((a,b)=>b.date.localeCompare(a.date)),sum=personSummary(rs),pc=sum.pc;
-  const byPrayer=PR.map((label,i)=>{const c={j:0,a:0,n:0,total:0};rs.forEach(r=>{const s=r.p[i].s;if(s){c[s]++;c.total++}});return '<tr><td>'+label+'</td><td>'+pct(c.j,c.total)+' ('+c.j+'/'+c.total+')</td><td>'+pct(c.a,c.total)+' ('+c.a+'/'+c.total+')</td><td>'+pct(c.n,c.total)+' ('+c.n+'/'+c.total+')</td></tr>'}).join("");
-  const history=rs.map(r=>'<tr><td>'+esc(r.date||"—")+'</td><td>'+statusFlag(r.quran)+'</td><td>'+statusFlag(r.lecture)+'</td>'+r.p.map(p=>'<td>'+esc(statusLabel(p.s))+(p.r?'<div class="history-reason">'+esc(p.r)+'</div>':'')+'</td>').join("")+'<td>'+minutesText(r.social)+'</td><td dir="ltr">'+esc(r.wakeTime||"—")+'</td><td dir="ltr">'+esc(r.sleepTime||"—")+'</td><td>'+minutesText(r.sleepDurationMinutes)+'</td><td class="activity-cell">'+esc(r.activities||"—")+'</td><td class="activity-cell">'+esc(r.note||"—")+'</td></tr>').join("");
-  $("personDetails").innerHTML='<div class="details-head"><h2>'+esc(name)+' — تفصیلی رپورٹ</h2><button type="button" class="g" id="backStats">واپس فہرست</button></div><div class="stats-grid">'+[
-    ["کل ڈائری اندراجات",sum.days],["قرآن تکمیل",sum.quran],["لیکچر تکمیل",sum.lecture],["جماعت",pct(pc.j,pc.total)],["اکیلے",pct(pc.a,pc.total)],["نہیں",pct(pc.n,pc.total)],["اوسط موبائل اسکرین ٹائم",minutesText(sum.social)]
-  ].map(([l,v])=>'<div class="stat-card"><div class="label">'+esc(l)+'</div><div class="value">'+esc(v)+'</div></div>').join("")+'</div><h2>ہر نماز کی کارکردگی</h2><div class="table-wrap"><table class="stats-table"><thead><tr><th>نماز</th><th>جماعت</th><th>اکیلے</th><th>نہیں</th></tr></thead><tbody>'+byPrayer+'</tbody></table></div><h2 style="margin-top:16px">تاریخ وار ڈائری اور وجوہات</h2><div class="table-wrap"><table class="stats-table"><thead><tr><th>تاریخ</th><th>قرآن</th><th>لیکچر</th>'+PR.map(n=>'<th>'+n+'</th>').join("")+'<th>موبائل اسکرین ٹائم</th><th>اٹھنے کا وقت</th><th>سونے کا وقت</th><th>کل نیند</th><th>سرگرمیاں</th><th>نوٹ</th></tr></thead><tbody>'+history+'</tbody></table></div>';
-  $("backStats").onclick=()=>{selectedPerson="";$("personFilter").value="";renderStats()};
-}
-function statusFlag(v){return v===1?"✓":v===0?"✗":"—"}
-const chartInstances=Object.create(null);
-function pctValue(n,d){return d?100*n/d:null}
-function summaryScore(records){
-  const q=records.filter(r=>r.quran!==null),l=records.filter(r=>r.lecture!==null),p=prayerCounts(records),parts=[];
-  if(q.length)parts.push(100*q.reduce((a,r)=>a+r.quran,0)/q.length);
-  if(l.length)parts.push(100*l.reduce((a,r)=>a+r.lecture,0)/l.length);
-  if(p.total)parts.push(100*p.j/p.total);
-  return parts.length?parts.reduce((a,b)=>a+b,0)/parts.length:null;
+function changeMarkup(change){const arrow=change.kind==="up"?"&uarr;":change.kind==="down"?"&darr;":"&middot;";return '<span class="performance-change '+change.kind+'">'+arrow+' '+esc(change.text)+'</span>'}
+function changeForRecord(record){const previous=allRecords.find(item=>item.name===record.name&&item.date===yesterdayKey(record.date));return percentageChange(recordPerformance(record).overall,previous?recordPerformance(previous).overall:null)}
+function scoreText(value){return value===null?"N/A":value.toFixed(1)+"%"}
+function screenHours(record){return record.social===null?"—":String(Math.floor(Math.max(0,record.social)/60))}
+function screenMinutes(record){return record.social===null?"—":String(Math.round(Math.max(0,record.social)%60))}
+function compactDuration(value){if(value===null||value===undefined)return "Not recorded";const total=Math.max(0,Math.round(value));return Math.floor(total/60)+"h "+String(total%60).padStart(2,"0")+"m"}
+function timeWithMeridiem(value){const raw=String(value??"").trim(),match=raw.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);if(!match)return raw;let hour=Number(match[1]);const minute=match[2],explicit=match[3]?.toUpperCase();if(explicit){if(hour<1||hour>12)return raw;return (hour===0?12:hour)+":"+minute+" "+explicit}if(hour>23)return raw;const suffix=hour>=12?"PM":"AM";hour=hour%12||12;return hour+":"+minute+" "+suffix}
+function todayRecordRow(name,record,todayLabel){
+  if(!record)return '<tr class="no-today-entry"><td>'+esc(name)+'</td><td>'+esc(todayLabel)+'</td><td colspan="9">No diary entry today</td></tr>';
+  const counts={j:0,a:0,q:0,n:0};record.p.forEach(prayer=>{if(prayer.s&&Object.prototype.hasOwnProperty.call(counts,prayer.s))counts[prayer.s]++});
+  const prayerCountsText=[["J",counts.j],["A",counts.a],["Q",counts.q],["N",counts.n]].filter(([,count])=>count).map(([code,count])=>count+code).join(", ")||"Not recorded";
+  const reasons=PR.map((label,index)=>record.p[index].r?label+": "+record.p[index].r:"").filter(Boolean);
+  const prayerCell=esc(prayerCountsText)+(reasons.length?"<br><small>Reasons: "+esc(reasons.join("; "))+"</small>":"");
+  return '<tr><td>'+esc(name)+'</td><td>'+esc(todayLabel)+'</td><td>'+esc(record.quran===null?"Not recorded":record.quran?"Done":"No")+'</td><td>'+esc(record.lecture===null?"Not recorded":record.lecture?"Done":"No")+'</td><td class="today-namaz-cell">'+prayerCell+'</td><td>'+esc(record.wakeTime?timeWithMeridiem(record.wakeTime):"—")+'</td><td>'+esc(record.sleepTime?timeWithMeridiem(record.sleepTime):"—")+'</td><td>'+esc(compactDuration(record.sleepDurationMinutes))+'</td><td>'+esc(record.social===null?"Not recorded":compactDuration(record.social))+'</td><td>'+esc(record.activities||"—")+'</td><td>'+esc(record.note||"—")+'</td></tr>';
 }
 function renderRanking(records){
-  const groups=new Map();records.forEach(r=>{if(!r.name)return;if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r)});
-  const ranked=[...groups].map(([name,rs])=>({name,rs,score:summaryScore(rs)})).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
-  $("topPerformer").textContent=ranked.length?ranked[0].name+" · "+ranked[0].score.toFixed(1)+"%":"—";
-  $("rankingArea").innerHTML=ranked.length?'<table class="stats-table"><thead><tr><th>#</th><th>نام</th><th>اندراجات</th><th>اسکور</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><button class="person-link" type="button" data-rank-person="'+esc(x.name)+'">'+esc(x.name)+'</button></td><td>'+x.rs.length+'</td><td>'+x.score.toFixed(1)+'%</td></tr>').join("")+'</tbody></table>':'<div class="state">ابھی درجہ بندی کے لیے کافی ڈیٹا نہیں۔</div>';
-  $("rankingArea").querySelectorAll("[data-rank-person]").forEach(b=>b.onclick=()=>selectPerson(b.dataset.rankPerson));
-}
-function selectPerson(name){selectedPerson=name;$("personFilter").value=name;$("searchPerson").value="";renderStats()}
-function bucketKey(date,granularity){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return "";
-  if(granularity==="month")return date.slice(0,7);
-  if(granularity==="week"){
-    const d=new Date(date+"T00:00:00Z"),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);
-    return d.toISOString().slice(0,10);
-  }
-  return date;
-}
-function trendBuckets(records,granularity){
-  const map=new Map();records.forEach(r=>{const key=bucketKey(r.date,granularity);if(!key)return;if(!map.has(key))map.set(key,{q:0,qn:0,l:0,ln:0,j:0,pn:0,s:0,sn:0,sl:0,sln:0});const b=map.get(key);
-    if(r.quran!==null){b.q+=r.quran;b.qn++}if(r.lecture!==null){b.l+=r.lecture;b.ln++}r.p.forEach(p=>{if(p.s){b.pn++;if(p.s==="j")b.j++}});if(r.social!==null){b.s+=r.social;b.sn++}if(r.sleepDurationMinutes!==null){b.sl+=r.sleepDurationMinutes;b.sln++}
+  const todayByName=new Map(records.map(record=>[record.name.toLocaleLowerCase(),record]));
+  const ranked=personNames(allRecords).map(name=>{const record=todayByName.get(name.toLocaleLowerCase());return {name,record,metrics:record?recordPerformance(record):null,change:record?changeForRecord(record):{kind:"neutral",text:"No entry today"}}}).sort((a,b)=>{
+    const aScored=a.metrics&&a.metrics.overall!==null,bScored=b.metrics&&b.metrics.overall!==null;
+    if(aScored!==bScored)return aScored?-1:1;
+    if(aScored&&a.metrics.overall!==b.metrics.overall)return b.metrics.overall-a.metrics.overall;
+    if(aScored&&(a.metrics.namaz||0)!==(b.metrics.namaz||0))return (b.metrics.namaz||0)-(a.metrics.namaz||0);
+    return a.name.localeCompare(b.name);
   });
-  return [...map].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,b])=>({key,q:pctValue(b.q,b.qn),l:pctValue(b.l,b.ln),j:pctValue(b.j,b.pn),s:b.sn?b.s/b.sn:null,sl:b.sln?b.sl/b.sln:null}));
+  const scoredIndex={value:0};
+  const todayLabel=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  const todayRecords=ranked.map(item=>todayRecordRow(item.name,item.record,todayLabel)).join("");
+  $("rankingArea").innerHTML=(ranked.length?'<div class="table-wrap leaderboard-scroll"><table class="stats-table leaderboard-table"><thead><tr><th>Rank</th><th>User</th><th>Namaz</th><th>Quran</th><th>Tasks</th><th>Lecture</th><th>Schedule</th><th>Screen time</th><th>Overall</th><th>Change</th></tr></thead><tbody>'+ranked.map(item=>{const scored=item.metrics&&item.metrics.overall!==null,rank=scored?++scoredIndex.value:null;return '<tr class="'+(rank?'rank-'+rank:'')+'"><td>'+(rank?'<span class="rank-number">'+rank+'</span>':'—')+'</td><td><button class="person-link" type="button" data-rank-person="'+esc(item.name)+'">'+esc(item.name)+'</button></td><td>'+scoreText(item.metrics?item.metrics.namaz:null)+'</td><td>'+scoreText(item.metrics?item.metrics.quran:null)+'</td><td>'+scoreText(item.metrics?item.metrics.tasks:null)+'</td><td>'+scoreText(item.metrics?item.metrics.lecture:null)+'</td><td>'+scoreText(item.metrics?item.metrics.schedule:null)+'</td><td>'+scoreText(item.metrics?item.metrics.screen:null)+'</td><td><strong>'+scoreText(item.metrics?item.metrics.overall:null)+'</strong></td><td>'+changeMarkup(item.change)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="state">No users with saved diary records yet.</div>')+'<section class="today-records"><h3>Today\'s complete diary records</h3><div class="table-wrap"><table class="stats-table today-diary-table"><thead><tr><th>Name</th><th>Date</th><th>Quran</th><th>Lecture</th><th>Namaz</th><th>Wake-up</th><th>Bedtime</th><th>Sleep</th><th>Screen Time</th><th>Daily Activities</th><th>Notes</th></tr></thead><tbody>'+todayRecords+'</tbody></table></div></section>';
+  $("rankingArea").querySelectorAll("[data-rank-person]").forEach(button=>button.onclick=()=>selectPerson(button.dataset.rankPerson));
 }
-function chartColors(){const dark=$("app").classList.contains("analytics-dark");return dark?{ink:"#e8f1ec",muted:"#aac0b8",grid:"rgba(170,192,184,.14)",green:"#50c89b",gold:"#e0b95e",red:"#e47c70",blue:"#78aef7",fill:"rgba(80,200,155,.18)"}:{ink:"#173a36",muted:"#68807a",grid:"rgba(70,100,90,.12)",green:"#1f8a63",gold:"#c49a45",red:"#bd6255",blue:"#5489c7",fill:"rgba(31,138,99,.14)"}}
-function drawChart(id,type,data,extra={}){
-  if(typeof Chart==="undefined")return;
-  const palette=chartColors(),base={responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:"bottom",labels:{color:palette.muted,usePointStyle:true,padding:14}},tooltip:{enabled:true}},layout:{padding:4}};
-  const options={...base,...extra,plugins:{...base.plugins,...(extra.plugins||{})}};
-  if(chartInstances[id]){chartInstances[id].data=data;chartInstances[id].options=options;chartInstances[id].update("none")}
-  else chartInstances[id]=new Chart($(id),{type,data,options});
+function selectPerson(name){selectedPerson=name;$("searchPerson").value="";$("userSearchResults").hidden=true;renderStats()}
+function statusLabel(status){return status==="j"?"With Jamaat":status==="a"?"Alone":status==="q"?"Qaza":status==="n"?"Not performed":"Not recorded"}
+function statusFlag(value){return value===1?"Yes":value===0?"No":"Not recorded"}
+let pendingPdfName="";
+function printProfilePdf(name,days){
+  const today=ymd(new Date()),cutoffDate=new Date();cutoffDate.setDate(cutoffDate.getDate()-(days-1));const cutoff=ymd(cutoffDate);
+  const records=allRecords.filter(record=>record.name===name&&isDatedDiaryEntry(record)&&record.date>=cutoff&&record.date<=today).sort((a,b)=>b.date.localeCompare(a.date));
+  const byDate=new Map(records.map(record=>[record.date,record])),rows=[];
+  for(let offset=0;offset<days;offset++){
+    const dateObject=new Date(cutoffDate);dateObject.setDate(dateObject.getDate()+offset);const date=ymd(dateObject),record=byDate.get(date);
+    if(!record){rows.push('<tr><td class="day-col">'+esc(date)+'</td><td colspan="13" class="not-submitted">No diary entry saved</td></tr>');continue}
+    const counts={j:0,a:0,q:0,n:0};record.p.forEach(p=>{if(p.s&&Object.prototype.hasOwnProperty.call(counts,p.s))counts[p.s]++});
+    const prayerCountText=[["J",counts.j],["A",counts.a],["Q",counts.q],["N",counts.n]].filter(([,count])=>count).map(([code,count])=>count+code).join(", ")||"Not recorded";
+    const reasons=PR.map((label,index)=>record.p[index].r?label+": "+record.p[index].r:"").filter(Boolean);
+    const prayerCell=esc(prayerCountText)+(reasons.length?"<br><small>Reasons: "+esc(reasons.join("; "))+"</small>":"");
+    const score=recordPerformance(record);
+    const dateLabel=new Date(date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    rows.push('<tr><td class="day-col">'+esc(dateLabel)+(record.day?'<br>Day '+esc(record.day):'')+'</td><td>'+esc(record.quran===null?"Not recorded":record.quran?"Done":"No")+'</td><td>'+esc(record.lecture===null?"Not recorded":record.lecture?"Done":"No")+'</td><td class="prayer-cell">'+prayerCell+'</td><td>'+esc(record.wakeTime?timeWithMeridiem(record.wakeTime):'-')+'</td><td>'+esc(record.sleepTime?timeWithMeridiem(record.sleepTime):'-')+'</td><td>'+(record.sleepDurationMinutes===null?'-':esc(compactDuration(record.sleepDurationMinutes)))+'</td><td>'+(record.social===null?'-':esc(compactDuration(record.social)))+'</td><td>'+scoreText(score.overall)+'</td><td>'+scoreText(score.namaz)+'</td><td>'+scoreText(score.quran)+'</td><td>'+scoreText(score.lecture)+'</td><td>'+scoreText(score.schedule)+'</td><td>'+scoreText(score.screen)+'</td></tr>');
+  }
+  $("pdfPrintView").innerHTML='<header class="pdf-history-head"><h1>Daily Performance History</h1><p>'+esc(name)+' - Last '+days+' days - '+esc(cutoff)+' to '+esc(today)+'</p></header><table class="pdf-history-table"><colgroup><col style="width:7%"><col style="width:9%"><col style="width:5%"><col style="width:20%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:5.833%"><col style="width:5.833%"><col style="width:5.833%"><col style="width:5.833%"><col style="width:5.833%"><col style="width:5.833%"></colgroup><thead><tr><th>Date</th><th>Quran</th><th>Lecture</th><th>Namaz</th><th>Wake-up</th><th>Bedtime</th><th>Sleep</th><th>Screen Time</th><th>Overall</th><th>Namaz Score</th><th>Quran Score</th><th>Lecture Score</th><th>Schedule Score</th><th>Screen Score</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+  document.body.classList.add("pdf-print-mode");
+  const cleanup=()=>{document.body.classList.remove("pdf-print-mode");$("pdfPrintView").innerHTML=""};
+  window.addEventListener("afterprint",cleanup,{once:true});
+  setTimeout(()=>{window.print();setTimeout(cleanup,500)},80);
 }
-function renderCharts(records){
-  if(typeof Chart==="undefined"){$("statsState").hidden=false;$("statsState").className="state error";$("statsState").textContent="چارٹس لوڈ نہیں ہوئے۔ انٹرنیٹ دستیاب ہونے پر صفحہ دوبارہ کھولیں۔";return}
-  const c=chartColors(),pc=prayerCounts(records),counts=[pc.j,pc.a,pc.n],names=["جماعت","اکیلے","نہیں"];
-  drawChart("prayerDonut","doughnut",{labels:names,datasets:[{data:counts,backgroundColor:[c.green,c.gold,c.red],borderColor:"transparent",hoverOffset:7}]},{cutout:"66%"});
-  const prayerData=PR.map((_,i)=>{const count={j:0,a:0,n:0,total:0};records.forEach(r=>{const s=r.p[i].s;if(s){count[s]++;count.total++}});return count});
-  drawChart("prayerBars","bar",{labels:PR,datasets:[{label:"جماعت",data:prayerData.map(x=>pctValue(x.j,x.total)),backgroundColor:c.green},{label:"اکیلے",data:prayerData.map(x=>pctValue(x.a,x.total)),backgroundColor:c.gold},{label:"نہیں",data:prayerData.map(x=>pctValue(x.n,x.total)),backgroundColor:c.red}]},{scales:{x:{stacked:true,ticks:{color:c.muted},grid:{display:false}},y:{stacked:true,min:0,max:100,ticks:{color:c.muted,callback:v=>v+"%"},grid:{color:c.grid}}}});
-  const gran=$("trendGranularity").value,buckets=trendBuckets(records,gran),labels=buckets.map(x=>x.key);
-  const lineOptions={interaction:{mode:"index",intersect:false},scales:{x:{ticks:{color:c.muted,maxTicksLimit:12},grid:{display:false}},y:{min:0,max:100,ticks:{color:c.muted,callback:v=>v+"%"},grid:{color:c.grid}}}};
-  drawChart("performanceTrend","line",{labels,datasets:[{label:"قرآن",data:buckets.map(x=>x.q),borderColor:c.green,backgroundColor:c.green,tension:.32,spanGaps:true},{label:"لیکچر",data:buckets.map(x=>x.l),borderColor:c.blue,backgroundColor:c.blue,tension:.32,spanGaps:true},{label:"جماعت",data:buckets.map(x=>x.j),borderColor:c.gold,backgroundColor:c.gold,tension:.32,spanGaps:true}]},lineOptions);
-  const qs=records.filter(r=>r.quran!==null),ls=records.filter(r=>r.lecture!==null),qPct=pctValue(qs.reduce((n,r)=>n+r.quran,0),qs.length),lPct=pctValue(ls.reduce((n,r)=>n+r.lecture,0),ls.length);
-  drawChart("completionDonut","doughnut",{labels:["قرآن مکمل","قرآن باقی","لیکچر مکمل","لیکچر باقی"],datasets:[{data:[qPct||0,100-(qPct||0),lPct||0,100-(lPct||0)],backgroundColor:[c.green,c.grid,c.blue,"rgba(110,130,125,.22)"],borderColor:"transparent",borderWidth:0}]},{cutout:"58%",plugins:{legend:{position:"bottom",labels:{color:c.muted,usePointStyle:true,padding:12}},tooltip:{callbacks:{label:item=>item.label+": "+Number(item.raw).toFixed(1)+"%"}}}});
-  drawChart("screenTimeTrend","line",{labels,datasets:[{label:"اوسط منٹ",data:buckets.map(x=>x.s),borderColor:c.blue,backgroundColor:c.fill,fill:true,tension:.3,spanGaps:true,pointRadius:2}]},{interaction:{mode:"index",intersect:false},scales:{x:{ticks:{color:c.muted,maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,ticks:{color:c.muted,callback:v=>v+" منٹ"},grid:{color:c.grid}}}});
-  drawChart("sleepTrend","line",{labels,datasets:[{label:"اوسط نیند (گھنٹے)",data:buckets.map(x=>x.sl===null?null:x.sl/60),borderColor:c.green,backgroundColor:c.fill,fill:true,tension:.3,spanGaps:true,pointRadius:2}]},{interaction:{mode:"index",intersect:false},scales:{x:{ticks:{color:c.muted,maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,ticks:{color:c.muted,callback:v=>v+" گھنٹے"},grid:{color:c.grid}}}});
-  const groups=new Map();records.forEach(r=>{if(!r.name)return;if(!groups.has(r.name))groups.set(r.name,[]);groups.get(r.name).push(r)});
-  const byPerson=[...groups].map(([name,rs])=>({name,rs})).sort((a,b)=>(summaryScore(b.rs)||0)-(summaryScore(a.rs)||0)).slice(0,16);
-  drawChart("personBars","bar",{labels:byPerson.map(x=>x.name),datasets:[{label:"قرآن %",data:byPerson.map(x=>{const a=x.rs.filter(r=>r.quran!==null);return pctValue(a.reduce((n,r)=>n+r.quran,0),a.length)}),backgroundColor:c.green},{label:"لیکچر %",data:byPerson.map(x=>{const a=x.rs.filter(r=>r.lecture!==null);return pctValue(a.reduce((n,r)=>n+r.lecture,0),a.length)}),backgroundColor:c.blue}]},{scales:{x:{ticks:{color:c.muted,maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,max:100,ticks:{color:c.muted,callback:v=>v+"%"},grid:{color:c.grid}}}});
-  const dateRows=dateFilteredRecords().records,n1=$("compareOne").value,n2=$("compareTwo").value,cmp=[n1,n2].filter(Boolean);
-  const metrics=cmp.map(name=>{const rs=dateRows.filter(r=>r.name===name),q=rs.filter(r=>r.quran!==null),l=rs.filter(r=>r.lecture!==null),p=prayerCounts(rs);return {name,q:pctValue(q.reduce((a,r)=>a+r.quran,0),q.length),l:pctValue(l.reduce((a,r)=>a+r.lecture,0),l.length),j:pctValue(p.j,p.total)}});
-  drawChart("compareChart","bar",{labels:["قرآن","لیکچر","جماعت"],datasets:metrics.map((x,i)=>({label:x.name,data:[x.q,x.l,x.j],backgroundColor:i?c.gold:c.green}))},{scales:{x:{ticks:{color:c.muted},grid:{display:false}},y:{beginAtZero:true,max:100,ticks:{color:c.muted,callback:v=>v+"%"},grid:{color:c.grid}}}});
+function renderPersonDetails(name){
+  const records=allRecords.filter(record=>record.name===name&&isDatedDiaryEntry(record)).sort((a,b)=>b.date.localeCompare(a.date)),summary=scoreBreakdown(records),today=records.find(record=>record.date===ymd(new Date())),rank=renderRankPosition(name),todayChange=today?changeForRecord(today):{kind:"neutral",text:"No entry today"};
+  const byPrayer=PR.map((label,index)=>{const counts={j:0,a:0,q:0,n:0};records.forEach(record=>{const status=record.p[index].s;if(Object.prototype.hasOwnProperty.call(counts,status))counts[status]++});return '<tr><td>'+label+'</td><td>'+counts.j+'</td><td>'+counts.a+'</td><td>'+counts.q+'</td><td>'+counts.n+'</td></tr>'}).join("");
+  const history=records.map(record=>{
+    const score=recordPerformance(record);
+    const counts={j:0,a:0,q:0,n:0};record.p.forEach(prayer=>{if(prayer.s&&Object.prototype.hasOwnProperty.call(counts,prayer.s))counts[prayer.s]++});
+    const prayerCountsText=[["J",counts.j],["A",counts.a],["Q",counts.q],["N",counts.n]].filter(([,count])=>count).map(([label,count])=>count+label).join(", ")||"Not recorded";
+    const reasons=PR.map((label,index)=>record.p[index].r?label+": "+record.p[index].r:"").filter(Boolean);
+    const prayerCell=esc(prayerCountsText)+(reasons.length?"<br><small>Reasons: "+esc(reasons.join("; "))+"</small>":"");
+    const dateLabel=new Date(record.date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    return '<tr><td>'+esc(dateLabel)+(record.day?"<br>Day "+esc(record.day):"")+'</td><td>'+esc(record.quran===null?"Not recorded":record.quran?"Done":"No")+'</td><td>'+esc(record.lecture===null?"Not recorded":record.lecture?"Done":"No")+'</td><td class="history-reason">'+prayerCell+'</td><td>'+esc(record.wakeTime?timeWithMeridiem(record.wakeTime):"Not recorded")+'</td><td>'+esc(record.sleepTime?timeWithMeridiem(record.sleepTime):"Not recorded")+'</td><td>'+esc(compactDuration(record.sleepDurationMinutes))+'</td><td>'+esc(record.social===null?"Not recorded":compactDuration(record.social))+'</td><td>'+scoreText(score.overall)+'</td><td>'+scoreText(score.namaz)+'</td><td>'+scoreText(score.quran)+'</td><td>'+scoreText(score.lecture)+'</td><td>'+scoreText(score.schedule)+'</td><td>'+scoreText(score.screen)+'</td></tr>';
+  }).join("");
+  const cards=[["Overall rank today",rank?"#"+rank:"Not ranked today"],["Today's score",today?scoreText(recordPerformance(today).overall):"No entry"],["Change vs yesterday",todayChange.text],["Historical average",scoreText(summary.overall)],["Namaz",scoreText(summary.namaz)],["Task completion",scoreText(summary.tasks)],["Quran",scoreText(summary.quran)],["Lecture",scoreText(summary.lecture)],["Sleep / wake logged",scoreText(summary.schedule)],["Screen management",scoreText(summary.screen)]];
+  $("communityDashboard").hidden=true;$("personDetails").hidden=false;
+  $("personDetails").innerHTML='<div class="details-head"><div><h2 class="profile-heading">'+esc(name)+' - Performance profile</h2><p class="stats-footnote">Historical scores use saved diary entries. Missing fields are left out of the score.</p></div><button type="button" class="g" id="backStats">Back to leaderboard</button><button type="button" class="s profile-share-button" id="sharePersonReport">Share this record</button></div><div class="stats-grid">'+cards.map(([label,value])=>'<div class="stat-card"><div class="label">'+esc(label)+'</div><div class="value">'+esc(value)+'</div></div>').join("")+'</div><h2>Namaz history</h2><div class="table-wrap"><table class="stats-table"><thead><tr><th>Prayer</th><th>Jamaat</th><th>Alone</th><th>Qaza</th><th>Not performed</th></tr></thead><tbody>'+byPrayer+'</tbody></table></div><h2 style="margin-top:16px">Daily performance history</h2><div class="table-wrap"><table class="stats-table leaderboard-table detailed-history-table"><thead><tr><th>Date</th><th>Quran</th><th>Lecture</th><th>Namaz</th><th>Wake-up</th><th>Bedtime</th><th>Sleep</th><th>Screen Time</th><th>Overall</th><th>Namaz Score</th><th>Quran Score</th><th>Lecture Score</th><th>Schedule Score</th><th>Screen Score</th></tr></thead><tbody>'+history+'</tbody></table></div>';
+  $("sharePersonReport").onclick=()=>{pendingPdfName=name;$("sharePdfDays").value="7";$("sharePdfDialog").showModal()};
+  $("backStats").onclick=()=>{selectedPerson="";$("personDetails").hidden=true;$("communityDashboard").hidden=false;renderStats()};
 }
+function renderRankPosition(name){return rankedTodayRecords().findIndex(item=>item.record.name===name)+1}
+function rankedTodayRecords(){const today=ymd(new Date());return allRecords.filter(record=>record.date===today).map(record=>({record,metrics:recordPerformance(record)})).filter(item=>item.metrics.overall!==null).sort((a,b)=>b.metrics.overall-a.metrics.overall||(b.metrics.namaz||0)-(a.metrics.namaz||0)||a.record.name.localeCompare(b.record.name))}
 function renderStats(){
-  if(!statsLoaded)return;const result=filteredRecords();overallCards(result.records);renderRanking(result.records);renderCharts(result.records);
-  const state=$("statsState");state.className="state";
-  if(result.range.invalid){state.hidden=false;state.textContent="مخصوص مدت کے لیے آغاز اور اختتام کی تاریخ منتخب کریں۔";$("statsTableArea").hidden=true;$("personDetails").hidden=true;return}
-  if(!allRecords.length){state.hidden=false;state.textContent="ابھی کوئی ڈائری ریکارڈ موجود نہیں۔";$("statsTableArea").hidden=true;$("personDetails").hidden=true;return}
-  if(!result.records.length){state.hidden=false;state.textContent="منتخب مدت یا فرد کے لیے کوئی ریکارڈ نہیں ملا۔";$("statsTableArea").hidden=true;$("personDetails").hidden=true;return}
-  state.hidden=true;
-  if(selectedPerson&&$("personFilter").value===selectedPerson){$("statsTableArea").hidden=true;$("personDetails").hidden=false;renderPersonDetails(result.records,selectedPerson)}
-  else{selectedPerson="";$("personDetails").hidden=true;$("statsTableArea").hidden=false;renderTable(result.records)}
+  if(!statsLoaded)return;updateCommunityCount();
+  if(selectedPerson&&allRecords.some(record=>record.name===selectedPerson)){
+    $("statsState").hidden=true;renderPersonDetails(selectedPerson);return;
+  }
+  selectedPerson="";$("personDetails").hidden=true;$("communityDashboard").hidden=false;
+  const today=ymd(new Date()),records=allRecords.filter(record=>record.date===today);
+  renderRanking(records);
+  const state=$("statsState");state.className="state stats-state-card";state.hidden=allRecords.length>0;
+  if(!allRecords.length)state.textContent="No saved records found in Google Sheets.";
 }
 function fetchStatsJsonp(endpoint){
   return new Promise((resolve,reject)=>{
@@ -467,7 +493,7 @@ function fetchStatsJsonp(endpoint){
 }
 async function loadStats(silent=false){
   if(statsLoading){if(silent)refreshQueued=true;return false}const url=SCRIPT_URL;
-  statsLoading=true;const button=$("refreshStats");button.disabled=true;if(!silent){$("statsState").hidden=false;$("statsState").className="state";$("statsState").textContent="ریکارڈ حاصل ہو رہے ہیں..."}
+  statsLoading=true;if(!silent){$("statsState").hidden=false;$("statsState").className="state stats-state-card";$("statsState").textContent="Loading saved records..."}
   try{
     const endpoint=new URL(url);endpoint.searchParams.set("action","stats");endpoint.searchParams.set("_",Date.now());
     let payload;
@@ -478,12 +504,11 @@ async function loadStats(silent=false){
     }catch(corsOrJsonError){payload=await fetchStatsJsonp(endpoint)}
     if(payload&&payload.ok===false)throw new Error(payload.error||"Apps Script error");
     const rows=Array.isArray(payload)?payload:payload&&Array.isArray(payload.records)?payload.records:payload&&Array.isArray(payload.data)?payload.data:payload&&Array.isArray(payload.rows)?payload.rows:null;
-    if(!rows)throw new Error("JSON response mein records array nahi mili");
-    allRecords=uniqueDiaryRecords(rows.map(normalizeRecord).filter(r=>r.name||r.date));statsLoaded=true;updatePersonOptions();renderStats();
-    if(!allRecords.length){$("statsState").hidden=false;$("statsState").className="state";$("statsState").textContent="Sheet1 میں ابھی کوئی ڈائری ریکارڈ نہیں۔"}
+    if(!rows)throw new Error("The JSON response did not include a records array.");
+    allRecords=uniqueDiaryRecords(rows.map(normalizeRecord).filter(r=>r.name||r.date));statsLoaded=true;renderUserSearchResults();renderStats();
     return true;
-  }catch(e){const detail=e&&e.message?String(e.message):"Unknown error";$("statsState").hidden=false;$("statsState").className="state error";$("statsState").textContent="ریکارڈ حاصل نہیں ہوئے۔ Apps Script کے GET endpoint کو چیک کریں۔\nتکنیکی وجہ: "+detail;$("statsTableArea").hidden=true;$("personDetails").hidden=true;return false}
-  finally{statsLoading=false;button.disabled=false;if(refreshQueued){refreshQueued=false;loadStats(true)}}
+  }catch(e){const detail=e&&e.message?String(e.message):"Unknown error";$("statsState").hidden=false;$("statsState").className="state error stats-state-card";$("statsState").textContent="Could not load records. Check the Google Sheets endpoint. "+detail;$("communityDashboard").hidden=false;$("personDetails").hidden=true;return false}
+  finally{statsLoading=false;if(refreshQueued){refreshQueued=false;loadStats(true)}}
 }
 function sameDiaryRecord(a,b){
   if(a.name!==b.name||a.date!==b.date||String(a.day??"")!==String(b.day??"")||a.quran!==b.quran||a.lecture!==b.lecture||a.social!==b.social||a.wakeTime!==b.wakeTime||a.sleepTime!==b.sleepTime||a.sleepDurationMinutes!==b.sleepDurationMinutes||a.activities!==b.activities||a.note!==b.note)return false;
@@ -498,65 +523,95 @@ async function confirmSavedRecord(payload){
   }
   return false;
 }
-function showTab(tab){const isStats=tab==="stats";$("diaryView").hidden=isStats;$("statsView").hidden=!isStats;document.body.classList.toggle("stats-page",isStats);$("app").classList.toggle("stats-active",isStats);$("diaryTab").classList.toggle("tab-active",!isStats);$("statsTab").classList.toggle("tab-active",isStats);$("diaryTab").setAttribute("aria-selected",String(!isStats));$("statsTab").setAttribute("aria-selected",String(isStats));if(isStats&&!statsLoaded)loadStats()}
-$("diaryTab").onclick=()=>showTab("diary");$("statsTab").onclick=()=>showTab("stats");$("refreshStats").onclick=()=>loadStats();
-$("datePreset").onchange=()=>{const custom=$("datePreset").value==="custom";$("customFromWrap").hidden=!custom;$("customToWrap").hidden=!custom;renderStats()};
-$("customFrom").onchange=renderStats;$("customTo").onchange=renderStats;$("sortStats").onchange=renderStats;
-
-$("searchPerson").oninput=()=>{selectedPerson="";renderStats()};
-$("trendGranularity").onchange=renderStats;$("compareOne").onchange=renderStats;$("compareTwo").onchange=renderStats;
-$("personFilter").onchange=()=>{selectedPerson=$("personFilter").value;renderStats()};
-$("themeToggle").onclick=()=>{const dark=$("app").classList.toggle("analytics-dark");ls.set("analyticsTheme",dark?"dark":"light");$("themeToggle").textContent=dark?"لائٹ موڈ":"ڈارک موڈ";renderStats()};
-$("printStats").onclick=()=>window.print();
-function csvCell(value){return '"'+String(value??"").replace(/"/g,'""')+'"'}
-function exportStatsCsv(){
-  const rows=filteredRecords().records,headers=["Name","Date","Day","Quran","Lecture",...PR_EN.flatMap(p=>[p+" Status",p+" Reason"]),"Screen Time Min","Wake Time","Sleep Time","Sleep Duration Min","Activities","Note"];
-  const lines=[headers,...rows.map(r=>[r.name,r.date,r.day,r.quran===null?"":r.quran,r.lecture===null?"":r.lecture,...r.p.flatMap(p=>[p.s,p.r]),r.social===null?"":r.social,r.wakeTime,r.sleepTime,r.sleepDurationMinutes===null?"":r.sleepDurationMinutes,r.activities,r.note])].map(row=>row.map(csvCell).join(","));
-  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="diary-analytics.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-$("exportStats").onclick=exportStatsCsv;
-
+function showTab(tab){const isStats=tab==="stats";$("diaryView").hidden=isStats;$("statsView").hidden=!isStats;document.body.classList.toggle("stats-page",isStats);$("app").classList.toggle("stats-active",isStats);$("diaryTab").classList.toggle("tab-active",!isStats);$("statsTab").classList.toggle("tab-active",isStats);$("diaryTab").setAttribute("aria-selected",String(!isStats));$("statsTab").setAttribute("aria-selected",String(isStats));if(isStats)loadStats(true)}
+$("diaryTab").onclick=()=>showTab("diary");$("statsTab").onclick=()=>showTab("stats");
+$("themeToggle").onclick=()=>{const cream=document.body.classList.toggle("cream-theme"),label=cream?"Switch to emerald theme":"Switch to cream theme";$("themeToggle").setAttribute("aria-label",label);$("themeToggle").title=label;$("themeToggle").setAttribute("aria-pressed",String(cream));try{localStorage.setItem("dailyDiaryCreamTheme",cream?"on":"off")}catch(error){}};
+$("cancelPdfShare").onclick=()=>$("sharePdfDialog").close();
+$("sharePdfForm").onsubmit=event=>{event.preventDefault();const days=Number($("sharePdfDays").value);$("sharePdfDialog").close();if(pendingPdfName&&[7,12,22,40].includes(days))printProfilePdf(pendingPdfName,days)};
+try{if(localStorage.getItem("dailyDiaryCreamTheme")==="on"){document.body.classList.add("cream-theme");$("themeToggle").setAttribute("aria-label","Switch to emerald theme");$("themeToggle").title="Switch to emerald theme";$("themeToggle").setAttribute("aria-pressed","true")}}catch(error){}
+$("searchPerson").oninput=()=>{selectedPerson="";$("communityDashboard").hidden=false;$("personDetails").hidden=true;renderUserSearchResults()};
+setInterval(()=>{if(!$("statsView").hidden&&!document.hidden)loadStats(true)},30000);
 async function draw(){
-  try{await document.fonts.load("700 40px 'Noto Naskh Arabic'")}catch(e){}
-  const F="'Noto Naskh Arabic',Tahoma,serif";
-  const cv=$("cv"),W=1080,R=W-110,L=110,pH=S.p.map(p=>p.s!=="j"?150:100);
-  const note=$("note").value.trim(),activities=$("activities").value.trim(),m=screenTimeMin(),sleep=sleepMinutes();
-  const qr=$("appDownloadQr");
+  const canvas=$("cv"),W=1080,left=58,right=W-58,contentW=right-left;
+  const font="'DM Sans',Arial,sans-serif",display="'Playfair Display',Georgia,serif";
+  try{await Promise.all([document.fonts.load("700 48px "+display),document.fonts.load("500 30px "+font)])}catch(error){}
+  const note=$("note").value.trim(),activity=$("activities").value.trim(),screen=screenTimeMin(),sleep=sleepMinutes(),qr=$("appDownloadQr");
   if(!qr.complete)await new Promise((resolve,reject)=>{qr.onload=resolve;qr.onerror=reject});
   if(!qr.naturalWidth)throw new Error("App download QR code is unavailable");
-  const textX=R,maxWidth=R-L,lineHeight=52;
-  const wrapLines=(ctx,text,width)=>{const out=[];String(text||"").split(/\r?\n/).forEach(paragraph=>{if(!paragraph){out.push("");return}let line="";for(const word of paragraph.split(/\s+/)){let candidate=line?line+" "+word:word;if(ctx.measureText(candidate).width<=width){line=candidate;continue}if(line)out.push(line);line="";if(ctx.measureText(word).width<=width){line=word;continue}let part="";for(const ch of word){if(part&&ctx.measureText(part+ch).width>width){out.push(part);part=ch}else part+=ch}line=part}out.push(line)});return out};
-  const measure=document.createElement("canvas").getContext("2d");measure.font="34px "+F;
-  const noteLines=note?wrapLines(measure,note,maxWidth):[],activityLines=activities?wrapLines(measure,activities,maxWidth):[];
-  const footerHeight=240;
-  const H=520+T.length*110+90+pH.reduce((a,b)=>a+b,0)+140+180+170+activityLines.length*lineHeight+(noteLines.length?80+noteLines.length*lineHeight:0)+footerHeight+70;
-  cv.width=W;cv.height=H;const c=cv.getContext("2d");
-  c.direction="rtl";c.textBaseline="alphabetic";c.fillStyle="#0e2a2f";c.fillRect(0,0,W,H);
-  c.fillStyle="#eef4f1";rr(c,40,40,W-80,H-80,36);c.fill();c.fillStyle="#b8892b";c.fillRect(R-90,110,90,6);
-  c.textAlign="right";c.fillStyle="#12312f";c.font="700 100px "+F;c.fillText("دن "+($("day").value||"-"),R,250);
-  c.font="40px "+F;c.fillStyle="#5d7873";const dt=$("date").value?new Date($("date").value).toLocaleDateString("ur-PK",{day:"numeric",month:"long",year:"numeric"}):"";c.fillText($("name").value||"",R,325);c.fillText(dt,R,385);
-  let y=440;const line=()=>{c.strokeStyle="#cfe0da";c.lineWidth=2;c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke()};
-  T.forEach(x=>{line();c.textAlign="right";c.fillStyle="#12312f";c.font="38px "+F;c.fillText(x.t,R,y+68);c.textAlign="left";c.font="54px system-ui,sans-serif";c.fillText(S[x.k]?"✅":"❌",L,y+70);y+=110});
-  line();c.textAlign="right";c.fillStyle="#b8892b";c.font="700 40px "+F;c.fillText("نماز",R,y+68);y+=90;
-  PR.forEach((n,i)=>{const p=S.p[i];line();c.textAlign="right";c.fillStyle="#12312f";c.font="38px "+F;c.fillText(n,R,y+66);const col=p.s==="j"?"#1f8a63":p.s==="a"?"#c27a14":"#b24a3b";c.textAlign="left";c.fillStyle=col;c.font="700 36px "+F;c.fillText(LBL[p.s]+(p.s==="j"?" ✅":p.s==="a"?" ⚠️":" ❌"),L,y+66);if(p.s!=="j"){c.textAlign="right";c.fillStyle="#5d7873";c.font="30px "+F;let t="وجہ: "+p.r;while(c.measureText(t).width>maxWidth&&t.length>5)t=t.slice(0,-2);c.fillText(t,R,y+120)}y+=pH[i]});
-  line();c.textAlign="right";c.fillStyle="#12312f";c.font="38px "+F;c.fillText("موبائل اسکرین ٹائم",R,y+78);c.textAlign="left";c.fillStyle=m===0?"#1f8a63":"#c27a14";c.font="700 36px "+F;c.fillText(m===0?"استعمال نہیں کیا ✅":fmt(m)+" ⏱️",L,y+78);y+=130;
-  line();c.textAlign="right";c.fillStyle="#b8892b";c.font="700 40px "+F;c.fillText("نیند اور روزانہ کا شیڈول",R,y+68);y+=88;
-  c.font="34px "+F;c.fillStyle="#12312f";c.textAlign="right";c.fillText("صبح اٹھنے کا وقت",R,y+48);c.textAlign="left";c.fillText(time12($("wakeTime").value)||"منتخب نہیں کیا",L,y+48);y+=56;
-  c.textAlign="right";c.fillText("رات سونے کا وقت",R,y+48);c.textAlign="left";c.fillText(time12($("sleepTime").value)||"منتخب نہیں کیا",L,y+48);y+=56;
-  c.textAlign="right";c.fillText("کل نیند",R,y+48);c.textAlign="left";c.fillText(sleep===null?"وقت منتخب نہیں کیا":fmt(sleep),L,y+48);y+=75;
-  line();c.textAlign="right";c.fillStyle="#b8892b";c.font="700 40px "+F;c.fillText("آج میں نے کیا کیا؟",R,y+65);y+=140;
-  c.textAlign="right";c.fillStyle="#12312f";c.font="34px "+F;activityLines.forEach(text=>{c.fillText(text,textX,y);y+=lineHeight});
-  if(noteLines.length){y+=24;line();c.textAlign="right";c.fillStyle="#12312f";c.font="34px "+F;noteLines.forEach(text=>{c.fillText(text,textX,y);y+=lineHeight})}
-  const footerTop=H-footerHeight-40,qrSize=164;
-  c.strokeStyle="#cfe0da";c.lineWidth=2;c.beginPath();c.moveTo(L,footerTop);c.lineTo(R,footerTop);c.stroke();
-  rr(c,L,footerTop+32,184,184,18);c.fillStyle="#fff";c.fill();c.drawImage(qr,L+10,footerTop+42,qrSize,qrSize);
-  const panelLeft=L+210,panelWidth=R-panelLeft;
-  c.textAlign="right";c.fillStyle="#12312f";c.font="700 40px "+F;c.fillText("ڈیلی ڈائری ایپ انسٹال کریں",R,footerTop+74);
-  c.fillStyle="#5d7873";c.font="28px "+F;c.fillText("QR اسکین کریں یا لنک کھولیں",R,footerTop+116);
-  rr(c,panelLeft,footerTop+137,panelWidth,62,14);c.fillStyle="#b8892b";c.fill();
-  c.textAlign="center";c.fillStyle="#fff";c.font="700 28px "+F;c.fillText("Android APK ڈاؤن لوڈ کریں",panelLeft+panelWidth/2,footerTop+178);
-  c.direction="ltr";c.textAlign="left";c.fillStyle="#5d7873";c.font="20px system-ui,sans-serif";c.fillText("dailydairyapp.netlify.app/daily-diary.apk",panelLeft,footerTop+222);
-  cv.style.display="block";return cv;
+  const wrap=(ctx,value,maxWidth,size)=>{
+    ctx.font=size+"px "+font;const result=[];
+    String(value||"").split(/\r?\n/).forEach(paragraph=>{
+      if(!paragraph.trim()){result.push("");return}
+      let line="";
+      paragraph.trim().split(/\s+/).forEach(word=>{
+        const next=line?line+" "+word:word;
+        if(ctx.measureText(next).width<=maxWidth){line=next;return}
+        if(line)result.push(line);line="";
+        if(ctx.measureText(word).width<=maxWidth){line=word;return}
+        let part="";for(const char of word){if(part&&ctx.measureText(part+char).width>maxWidth){result.push(part);part=char}else part+=char}line=part;
+      });if(line)result.push(line);
+    });return result;
+  };
+  const activityLines=activity?wrap(canvas.getContext("2d"),activity,contentW-110,29):[];
+  const noteLines=note?wrap(canvas.getContext("2d"),note,contentW-110,26):[];
+  const prayerExtra=S.p.reduce((total,p)=>{const count=p.r?wrap(canvas.getContext("2d"),"Reason: "+p.r,contentW-330,16).length:0;return total+Math.max(0,50+count*20-59)},0);
+  const H=1900+prayerExtra+Math.max(0,activityLines.length-2)*40+Math.max(0,noteLines.length-1)*36;
+  canvas.width=W;canvas.height=H;const c=canvas.getContext("2d");c.textBaseline="middle";c.direction="ltr";
+  const rounded=(x,y,w,h,r,fill,stroke=null,lw=1)=>{rr(c,x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}};
+  const line=(x1,y1,x2,y2,color="#c8d9d5",width=2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.stroke()};
+  const text=(value,x,y,size,color,weight="500",align="left",family=font)=>{c.font=weight+" "+size+"px "+family;c.fillStyle=color;c.textAlign=align;c.fillText(String(value),x,y)};
+  const pill=(label,x,y,w,fill,color="#073c38",size=24)=>{rounded(x,y,w,48,24,fill);text(label,x+w/2,y+24,size,color,"700","center")};
+  const wrapText=(value,x,y,maxWidth,size,color,weight="500",lineHeight=40)=>{const rows=wrap(c,value,maxWidth,size);rows.forEach((row,index)=>text(row,x,y+index*lineHeight,size,color,weight));return rows.length*lineHeight};
+  const drawMosque=(baseY,scale=1,offset=0)=>{
+    c.save();c.translate(offset,baseY);c.scale(scale,scale);c.fillStyle="#073d3b";
+    const dome=(x,w,h)=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,w,0);c.quadraticCurveTo(x+w*.92,-h*.72,x+w*.5,-h);c.quadraticCurveTo(x+w*.08,-h*.72,x,-0);c.closePath();c.fill();c.fillRect(x+w*.46,-h-18,w*.08,18)};
+    c.fillRect(0,-50,280,50);dome(60,95,88);dome(182,60,60);c.fillRect(20,-112,26,112);c.beginPath();c.moveTo(20,-112);c.lineTo(33,-154);c.lineTo(46,-112);c.fill();c.fillRect(245,-148,24,148);c.beginPath();c.moveTo(245,-148);c.lineTo(257,-190);c.lineTo(269,-148);c.fill();c.fillStyle="#e9c35a";c.fillRect(94,-41,22,41);c.fillRect(205,-36,14,36);c.restore();
+  };
+  const lantern=(x,y,scale=1)=>{c.save();c.translate(x,y);c.scale(scale,scale);line(0,-43,0,-8,"#e6bd57",3);c.strokeStyle="#edc55e";c.lineWidth=3;c.beginPath();c.moveTo(-18,-8);c.lineTo(18,-8);c.lineTo(14,23);c.lineTo(0,35);c.lineTo(-14,23);c.closePath();c.stroke();c.fillStyle="#e9b84e88";c.fill();c.beginPath();c.arc(0,8,7,0,Math.PI*2);c.fillStyle="#fff1a8";c.fill();c.fill();c.restore()};
+  const moon=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle="#f4d36c";c.fill();c.beginPath();c.arc(x+r*.4,y-r*.24,r*.83,0,Math.PI*2);c.fillStyle="#06413f";c.fill()};
+  const initials=String($("name").value||"Daily Diary").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
+  const date=$("date").value?new Date($("date").value+"T00:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"";
+  const gold="#d9a83d",deep="#063936",navy="#102e43",cream="#fff8e9",muted="#53706e",teal="#dff4f1",edge="#d5b556";
+  const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#07514b");bg.addColorStop(.52,"#032c2c");bg.addColorStop(1,"#064542");c.fillStyle=bg;c.fillRect(0,0,W,H);
+  for(let y=16;y<H;y+=48)for(let x=14;x<W;x+=48){c.save();c.translate(x,y);c.rotate(Math.PI/4);c.strokeStyle="rgba(197,174,91,.13)";c.lineWidth=1.4;c.strokeRect(-13,-13,26,26);c.restore()}
+  rounded(17,18,W-34,H-36,34,"#07504b","#e7c15c",5);rounded(29,30,W-58,H-60,28,"rgba(4,38,37,.3)","rgba(255,225,128,.48)",2);
+  moon(142,91,36);lantern(68,113,1.15);lantern(W-68,113,1.15);drawMosque(204,.96,W-340);drawMosque(204,.72,45);
+  text("DAILY DIARY",W/2,82,56,"#fff9e9","700","center",display);text("PLAN  -  REFLECT  -  GROW",W/2,132,20,"#e8d18b","600","center");
+  const panelTop=184,panelBottom=H-78;rounded(37,panelTop,W-74,panelBottom-panelTop,48,cream,edge,6);rounded(48,panelTop+11,W-96,panelBottom-panelTop-22,39,"rgba(255,255,255,.1)","rgba(209,170,67,.42)",2);
+  let y=panelTop+68;
+  text("DAILY REFLECTION",W/2,y,18,"#9b772a","700","center");line(170,y+35,W-170,y+35,"#d6b454",2);c.fillStyle=gold;c.save();c.translate(W/2,y+35);c.rotate(Math.PI/4);c.fillRect(-7,-7,14,14);c.restore();
+  y+=92;
+  rounded(left,y-45,122,122,61,"#e7f2f2",gold,5);c.beginPath();c.arc(left+61,y+16,35,0,Math.PI*2);c.fillStyle="#123e53";c.fill();c.beginPath();c.arc(left+61,y+9,16,0,Math.PI*2);c.fillStyle="#f2d99c";c.fill();c.beginPath();c.ellipse(left+61,y+56,28,22,0,Math.PI,Math.PI*2);c.fill();
+  text($("name").value.trim()||"Your Daily Diary",left+150,y-1,42,navy,"700","left",display);text(date,left+150,y+48,26,navy,"600");pill("DAY "+($("day").value||"?"),right-218,y-22,190,"#0d827b","#ffffff",24);
+  y+=100;line(left,y,right,y,"#cdb35f",2);y+=36;
+  T.forEach((item,index)=>{
+    const done=Boolean(S[item.k]),rowY=y;rounded(left,rowY,contentW,76,22,index===0?"#dff4f1":"#e8f3f7",index===0?"#8dcfca":"#a7c9dc",2);
+    text(index===0?"Q":"L",left+34,rowY+38,28,index===0?"#0d736d":"#287da2","700","center");text(index===0?"Quran":"Lecture",left+78,rowY+29,26,navy,"700");
+    if(index===0)text("Read at least one ruku with translation and commentary",left+78,rowY+56,17,muted,"500");
+    const status=done?"Completed":"Not completed";const bx=right-57,by=rowY+38;c.beginPath();c.arc(bx,by,20,0,Math.PI*2);c.fillStyle=done?"#17965a":"#4d91b2";c.fill();if(done){c.strokeStyle="#ffffff";c.lineWidth=5;c.lineCap="round";c.beginPath();c.moveTo(bx-9,by);c.lineTo(bx-2,by+7);c.lineTo(bx+11,by-9);c.stroke()}else{text("...",bx,by,18,"#ffffff","700","center")}text(status,bx-31,by,23,done?"#075839":"#315b72","700","right");y+=88;
+  });
+  y+=6;rounded(left,y,contentW,62,20,deep);text("DAILY PRAYERS",left+28,y+31,28,"#fff8e9","700","left",display);pill("5 PRAYERS",right-185,y+7,158,"#0b837c","#ffffff",17);y+=62;
+  PR.forEach((name,index)=>{
+    const p=S.p[index],rowY=y,reasonLines=p.r?wrap(c,"Reason: "+p.r,contentW-330,16):[],rowH=Math.max(59,50+reasonLines.length*20);rounded(left,rowY,contentW,rowH,0,index%2?"#fffdf7":"#f9f2e3");
+    const iconX=left+43,iconY=rowY+29;if(index===4)moon(iconX,iconY,15);else{c.beginPath();c.arc(iconX,iconY,11,0,Math.PI*2);c.fillStyle=index<2?"#eaaa37":"#de8a32";c.fill();for(let a=0;a<8;a++){const ang=a*Math.PI/4;line(iconX+Math.cos(ang)*15,iconY+Math.sin(ang)*15,iconX+Math.cos(ang)*21,iconY+Math.sin(ang)*21,"#eaaa37",3)}}
+    text(name,left+78,rowY+29,25,navy,"700");const status=LBL[p.s]||"Not selected",pillColor=p.s==="j"?"#c9f2d4":p.s==="a"?"#ffe4a2":"#f6d3c8",pillText=p.s==="j"?"#075c38":p.s==="a"?"#805517":"#8a3f36";pill(status,right-250,rowY+(rowH-48)/2,226,pillColor,pillText,18);
+    reasonLines.forEach((reasonLine,lineIndex)=>text(reasonLine,left+78,rowY+55+lineIndex*20,16,muted,"500"));line(left+72,rowY+rowH-1,right,rowY+rowH-1,"#d6ddd7",1);y+=rowH;
+  });
+  y+=24;rounded(left,y,contentW,72,20,"#dff4f1","#8ac9c3",2);text("MOBILE SCREEN TIME",left+30,y+36,25,navy,"700");
+  const hours=Math.floor(screen/60),minutes=screen%60;const screenLabel=hours?hours+" hr "+minutes+" min":minutes+" min";text(screenLabel,right-28,y+36,26,deep,"700","right");
+  for(let i=0;i<3;i++)rounded(right-221+i*21,y+49-i*13,13,13+i*13,3,i<Math.min(3,Math.ceil(screen/120))?"#138a81":"#a9d8d4");y+=91;
+  rounded(left,y,contentW,57,18,deep);text("SLEEP AND DAILY SCHEDULE",left+28,y+29,26,"#fff8e9","700","left",display);y+=57;
+  const cols=[left,left+contentW/3,left+contentW*2/3],labels=["Wake-up time","Bedtime","Total sleep"],values=[time12($("wakeTime").value)||"Not selected",time12($("sleepTime").value)||"Not selected",sleep===null?"Not selected":fmt(sleep)];
+  rounded(left,y,contentW,105,0,"#fffdf7","#ded7c5",1);cols.forEach((x,index)=>{if(index)line(x,y+17,x,y+88,"#78c9c5",2);text(labels[index].toUpperCase(),x+24,y+30,14,muted,"700");text(values[index],x+24,y+68,25,navy,"700")});y+=126;
+  const activityHeight=Math.max(132,132+activityLines.length*31+noteLines.length*30);rounded(left,y,contentW,activityHeight,24,"#e4f5f1","#91cec7",2);text("WHAT DID I DO TODAY?",left+30,y+31,24,navy,"700");
+  let activityY=y+70;
+  if(activityLines.length){activityY+=7;activityLines.forEach(value=>{text(value,left+68,activityY,18,navy,"500");activityY+=31})}
+  if(noteLines.length){activityY+=5;text("NOTE",left+68,activityY,13,muted,"700");activityY+=26;noteLines.forEach(value=>{text(value,left+68,activityY,17,navy,"500");activityY+=28})}
+  text("Keep going!",right-28,y+activityHeight-34,25,"#08746f","600","right",display);y+=activityHeight+26;
+  const footerTop=y,footerH=202;rounded(left,footerTop,contentW,footerH,25,"#fff9ec",edge,3);rounded(left+14,footerTop+14,178,174,20,"#ffffff","#d9c274",2);c.drawImage(qr,left+25,footerTop+25,156,156);
+  const tx=left+218;text("INSTALL DAILY DIARY",tx,footerTop+43,29,deep,"700","left",display);text("Scan the QR code or open the link",tx,footerTop+80,19,navy,"500");rounded(tx,footerTop+101,410,48,24,deep);text("Download the Android app",tx+205,footerTop+126,19,"#fff9ec","700","center");text(APP_DOWNLOAD_URL.slice(APP_DOWNLOAD_URL.indexOf("//")+2),tx,footerTop+174,17,navy,"600");
+  line(left+15,H-43,right-15,H-43,"#e5c65d",2);
+  canvas.style.display="block";return canvas;
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrap(c,t,x,y,mw,lh){let l="",n=0;t.split(" ").forEach(w=>{const q=l?l+" "+w:w;if(c.measureText(q).width>mw&&l){c.fillText(l,x,y);y+=lh;l=w}else l=q});c.fillText(l,x,y)}
@@ -566,9 +621,9 @@ $("mk").onclick=async()=>{
   msg("");if(!check())return;
   const cv=await draw();
   cv.toBlob(async b=>{
-    if(!b){msg("تصویر تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔");return}
+    if(!b){msg("Could not create the image. Please try again.");return}
     const f=new File([b],"diary-day-"+$("day").value+".png",{type:"image/png"});
-    const title="دن "+$("day").value,shareText="Daily Diary app download: "+APP_DOWNLOAD_URL;
+    const title="Day "+$("day").value,shareText="Daily Diary app download: "+APP_DOWNLOAD_URL;
     if(navigator.share){
       try{
         if(!navigator.canShare||navigator.canShare({files:[f]})){
@@ -578,37 +633,37 @@ $("mk").onclick=async()=>{
       try{await navigator.share({title,text:shareText})}catch(e){if(e.name==="AbortError")return}
     }
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
-    msg("تصویر ڈاؤن لوڈ ہو گئی۔ ایپ لنک: "+APP_DOWNLOAD_URL);
+    msg("Image downloaded. App link: "+APP_DOWNLOAD_URL);
   },"image/png");
 };
 
 $("sv").onclick=async()=>{
   if(saving)return;
   msg("");const url=SCRIPT_URL;
-  if(!$("name").value.trim()){msg("نام لکھیں۔");return}
-  if(!$("date").value){msg("تاریخ منتخب کریں۔");return}
+  if(!$("name").value.trim()){msg("Enter your name.");return}
+  if(!$("date").value){msg("Choose a date.");return}
   if(!check())return;
   const hours=Number($("sh").value)||0,minutes=Number($("smin").value)||0;
-  if(!Number.isInteger(hours)||hours<0||!Number.isInteger(minutes)||minutes<0||minutes>59){msg("اسکرین ٹائم کے گھنٹے اور منٹ درست درج کریں۔");return}
-  const code={j:"Jamaat",a:"Akele",n:"Nahi"};
+  if(!Number.isInteger(hours)||hours<0||!Number.isInteger(minutes)||minutes<0||minutes>59){msg("Enter valid screen-time hours and minutes.");return}
+  const code={j:"Jamaat",a:"Akele",q:"Qaza",n:"Nahi"};
   const d={name:$("name").value.trim(),date:$("date").value,day:$("day").value?Number($("day").value):"",
     quran:S.quran,lecture:S.lecture,
-    p:S.p.map(p=>({s:code[p.s],r:p.r.trim()})),
+    p:S.p.map(p=>({s:code[p.s]||"",r:p.r.trim()})),
     social:(hours*60)+minutes,wakeTime:$("wakeTime").value,sleepTime:$("sleepTime").value,sleepDurationMinutes:sleepMinutes(),activities:$("activities").value.trim(),note:$("note").value.trim()};
-  saving=true;$("sv").disabled=true;const original=$("sv").textContent;$("sv").textContent="تصویر بنا کر بھیجا جا رہا ہے...";msg("تصویر تیار ہو رہی ہے...");
+  saving=true;$("sv").disabled=true;const original=$("sv").textContent;$("sv").textContent="Creating and sending image...";msg("Preparing image...");
   try{
     await draw();
-    msg("درخواست بھیجی جا رہی ہے...");
+    msg("Sending entry...");
     await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});
-    msg("اندراج کی تصدیق ہو رہی ہے...");
+    msg("Confirming entry...");
     const confirmed=await confirmSavedRecord(d);
-    msg(confirmed?"گوگل شیٹ میں محفوظ ہو گیا ✅":"درخواست بھیج دی گئی، مگر تازہ ریکارڈ شیٹ سے تصدیق نہیں ہو سکا۔");
-  }catch(e){msg("درخواست نہیں بھیجی جا سکی۔ انٹرنیٹ یا Apps Script لنک چیک کریں۔")}
+    msg(confirmed?"Saved Successfully":"Entry sent, but it could not be confirmed in the latest sheet records.");
+  }catch(e){msg("Could not send the entry. Check your internet connection or Apps Script URL")}
   finally{saving=false;$("sv").disabled=false;$("sv").textContent=original}
 };
 
 $("rs").onclick=()=>{S=mk();$("note").value="";$("activities").value="";$("wakeTime").value="";$("sleepTime").value="";$("sh").value=0;$("smin").value=0;updateScreenTime();updateSleepDuration();$("cv").style.display="none";
-  $("date").value=new Date().toISOString().slice(0,10);calcDay();render();msg("")};
+  $("date").value=ymd(new Date());calcDay();render();msg("")};
 init();
 </script>
 <script src="./native-bridge.js"></script>

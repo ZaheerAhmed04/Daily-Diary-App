@@ -108,9 +108,10 @@ function diaryCell_(row, headers, aliases) {
 
 function diaryStatus_(value) {
   var s = String(value || "").trim().toLowerCase();
-  if (["j", "jamaat", "جماعت", "جماعت کے ساتھ"].indexOf(s) !== -1) return "Jamaat";
-  if (["a", "akele", "alone", "اکیلے"].indexOf(s) !== -1) return "Akele";
-  if (["n", "nahi", "not prayed", "نہیں", "نہیں پڑھی"].indexOf(s) !== -1) return "Nahi";
+  if (["j", "jamaat", "jamaat ke sath", "\u062c\u0645\u0627\u0639\u062a", "\u062c\u0645\u0627\u0639\u062a \u06a9\u06d2 \u0633\u0627\u062a\u06be"].indexOf(s) !== -1) return "Jamaat";
+  if (["a", "akele", "alone", "\u0627\u06a9\u06cc\u0644\u06d2"].indexOf(s) !== -1) return "Akele";
+  if (s === "q" || s.indexOf("qaza") !== -1) return "Qaza";
+  if (["n", "nahi", "not prayed", "not performed", "did not perform", "\u0646\u06c1\u06cc\u06ba", "\u0646\u06c1\u06cc\u06ba \u067e\u0691\u06be\u06cc"].indexOf(s) !== -1) return "Nahi";
   return "";
 }
 
