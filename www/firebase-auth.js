@@ -110,11 +110,21 @@ function describeAuthError(error) {
   const code = error && error.code ? String(error.code) : "";
   const message = error && error.message ? String(error.message) : "";
 
-  if (code === "auth/popup-closed-by-user" || /cancel/i.test(message)) {
+  if (
+    code === "auth/popup-closed-by-user" ||
+    code === "12501" ||
+    /cancel|GetCredentialCancellationException/i.test(message)
+  ) {
     return "Sign-in was cancelled.";
   }
   if (code === "auth/cancelled-popup-request") {
     return "";
+  }
+  if (/NoCredentialException|no credentials available/i.test(message) || /NoCredentialException/i.test(code)) {
+    return "No Google account was found on this device. Please add a Google account and try again.";
+  }
+  if (code === "10" || /DEVELOPER_ERROR|\bApiException:\s*10\b/i.test(message) || /DEVELOPER_ERROR/i.test(code)) {
+    return "Google Sign-In is not properly configured for this Android app (check SHA-1 and google-services.json).";
   }
   if (code === "auth/popup-blocked") {
     return "Pop-up was blocked by your browser. Please allow pop-ups and try again.";
@@ -233,7 +243,7 @@ async function signInWithGoogle() {
         notifyUser("Native Google Sign-In plugin is required for the Android app. See setup instructions.");
         return null;
       }
-      const nativeResult = await nativeAuth.signInWithGoogle();
+      const nativeResult = await nativeAuth.signInWithGoogle({ skipNativeAuth: true });
       const idToken = nativeResult && nativeResult.credential && nativeResult.credential.idToken;
       if (!idToken) {
         notifyUser("Sign-in was cancelled.");

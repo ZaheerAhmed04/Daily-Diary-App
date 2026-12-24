@@ -13,6 +13,12 @@
     ]
   },
   "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
     "SplashScreen": {
       "launchShowDuration": 1800,
       "launchAutoHide": true,

@@ -195,3 +195,191 @@ test("index.html wires pending-draft preservation, anonymized leaderboard, opt-i
   assert.match(html, /getAdminAnalytics/);
   assert.match(html, /item\.alias\|\|"Member"/);
 });
+
+test("capacitor.config.json enables FirebaseAuthentication with skipNativeAuth and google.com provider", () => {
+  const capConfig = JSON.parse(read("capacitor.config.json"));
+  const fbAuth = capConfig.plugins && capConfig.plugins.FirebaseAuthentication;
+  assert.ok(fbAuth, "plugins.FirebaseAuthentication must be configured");
+  assert.equal(fbAuth.skipNativeAuth, true);
+  assert.deepEqual(fbAuth.providers, ["google.com"]);
+});
+
+function createFirebaseAuthHarness({ nativeAndroid = false, nativePlugin = null, signInWithPopupImpl = null } = {}) {
+  const authCode = read("www/firebase-auth.js").replace(/\bimport\(/g, "__mockImport(");
+  const calls = {
+    nativeSignIn: [],
+    nativeSignOut: 0,
+    jsSignOut: 0,
+    credentialArgs: [],
+    signInWithCredential: 0,
+    popupCalls: 0,
+    notices: []
+  };
+  const fakeAuth = { currentUser: null };
+  let stateListener = null;
+
+  class MockGoogleAuthProvider {
+    setCustomParameters() {}
+    static credential(idToken) {
+      calls.credentialArgs.push(idToken);
+      return { providerId: "google.com", idToken };
+    }
+  }
+
+  const appMod = {
+    getApps: () => [],
+    getApp: () => ({}),
+    initializeApp: () => ({ name: "default" })
+  };
+  const authMod = {
+    getAuth: () => fakeAuth,
+    setPersistence: async () => {},
+    browserLocalPersistence: "LOCAL",
+    onAuthStateChanged: (_auth, cb) => {
+      stateListener = cb;
+      cb(fakeAuth.currentUser);
+    },
+    getRedirectResult: async () => null,
+    GoogleAuthProvider: MockGoogleAuthProvider,
+    signInWithCredential: async (_auth, cred) => {
+      calls.signInWithCredential++;
+      fakeAuth.currentUser = {
+        uid: "firebase-uid-123",
+        displayName: "Test User",
+        email: "test@example.com",
+        emailVerified: true,
+        photoURL: "",
+        getIdToken: async () => "id-token-abc"
+      };
+      if (stateListener) stateListener(fakeAuth.currentUser);
+      return { user: fakeAuth.currentUser, credential: cred };
+    },
+    signInWithPopup: async (_auth, provider) => {
+      calls.popupCalls++;
+      if (signInWithPopupImpl) return signInWithPopupImpl(provider);
+      fakeAuth.currentUser = {
+        uid: "web-uid-456",
+        displayName: "Web User",
+        email: "web@example.com",
+        emailVerified: true,
+        photoURL: "",
+        getIdToken: async () => "web-id-token"
+      };
+      if (stateListener) stateListener(fakeAuth.currentUser);
+      return { user: fakeAuth.currentUser };
+    },
+    signInWithRedirect: async () => {},
+    signOut: async () => {
+      calls.jsSignOut++;
+      fakeAuth.currentUser = null;
+      if (stateListener) stateListener(null);
+    }
+  };
+
+  const win = {
+    DAILY_DIARY_FIREBASE_CONFIG: {
+      apiKey: "placeholder-not-a-real-key",
+      authDomain: "daily-diary-f5ca8.firebaseapp.com",
+      projectId: "daily-diary-f5ca8",
+      appId: "1:000:web:test"
+    },
+    DailyDiaryAuthUI: {
+      showNotice: (m) => calls.notices.push(m),
+      setBusy: () => {},
+      setUser: () => {},
+      closeMenu: () => {}
+    },
+    Capacitor: nativeAndroid
+      ? {
+          isNativePlatform: () => true,
+          getPlatform: () => "android",
+          Plugins: nativePlugin ? { FirebaseAuthentication: nativePlugin } : {}
+        }
+      : undefined
+  };
+
+  const wrappedNative = nativePlugin
+    ? {
+        ...nativePlugin,
+        signInWithGoogle: async (opts) => {
+          calls.nativeSignIn.push(opts);
+          return nativePlugin.signInWithGoogle(opts);
+        },
+        signOut: async () => {
+          calls.nativeSignOut++;
+          if (nativePlugin.signOut) return nativePlugin.signOut();
+        }
+      }
+    : null;
+  if (nativeAndroid && wrappedNative) {
+    win.Capacitor.Plugins = { FirebaseAuthentication: wrappedNative };
+  }
+
+  vm.runInNewContext(authCode, {
+    window: win,
+    console: { warn() {}, error() {} },
+    __mockImport: async (url) => (url.includes("firebase-app.js") ? appMod : authMod)
+  });
+
+  return { win, calls };
+}
+
+test("Native Android Google Sign-In passes skipNativeAuth: true, exchanges credential, and performs dual sign-out", async () => {
+  const { win, calls } = createFirebaseAuthHarness({
+    nativeAndroid: true,
+    nativePlugin: {
+      signInWithGoogle: async () => ({ credential: { idToken: "google-id-token-xyz" } }),
+      signOut: async () => {}
+    }
+  });
+
+  const profile = await win.DailyDiaryAuth.signInWithGoogle();
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.nativeSignIn)), [{ skipNativeAuth: true }]);
+  assert.deepEqual(calls.credentialArgs, ["google-id-token-xyz"]);
+  assert.equal(calls.signInWithCredential, 1);
+  assert.equal(calls.popupCalls, 0);
+  assert.equal(profile.uid, "firebase-uid-123");
+  assert.equal(await win.DailyDiaryAuth.getIdToken(), "id-token-abc");
+
+  await win.DailyDiaryAuth.signOut();
+  assert.equal(calls.nativeSignOut, 1);
+  assert.equal(calls.jsSignOut, 1);
+  assert.equal(win.DailyDiaryAuth.getCurrentUser(), null);
+});
+
+test("Native Android handles cancellation, NoCredentialException, DEVELOPER_ERROR code 10, and missing plugin", async () => {
+  const cases = [
+    { err: { code: "12501", message: "User canceled" }, expected: /cancelled/i },
+    { err: { message: "androidx.credentials.exceptions.GetCredentialCancellationException: aborted" }, expected: /cancelled/i },
+    { err: { message: "NoCredentialException: No credentials available" }, expected: /No Google account was found/i },
+    { err: { code: "10", message: "ApiException: 10" }, expected: /SHA-1 and google-services\.json/i },
+    { err: { message: "DEVELOPER_ERROR" }, expected: /SHA-1 and google-services\.json/i }
+  ];
+  for (const c of cases) {
+    const { win, calls } = createFirebaseAuthHarness({
+      nativeAndroid: true,
+      nativePlugin: {
+        signInWithGoogle: async () => { throw c.err; },
+        signOut: async () => {}
+      }
+    });
+    const res = await win.DailyDiaryAuth.signInWithGoogle();
+    assert.equal(res, null);
+    assert.match(calls.notices.at(-1) || "", c.expected);
+  }
+
+  // Missing plugin fallback
+  const missing = createFirebaseAuthHarness({ nativeAndroid: true, nativePlugin: null });
+  const res = await missing.win.DailyDiaryAuth.signInWithGoogle();
+  assert.equal(res, null);
+  assert.match(missing.calls.notices.at(-1) || "", /Native Google Sign-In plugin is required/i);
+});
+
+test("Web Google Sign-In remains unchanged and uses signInWithPopup without native plugin", async () => {
+  const { win, calls } = createFirebaseAuthHarness({ nativeAndroid: false });
+  const profile = await win.DailyDiaryAuth.signInWithGoogle();
+  assert.equal(calls.popupCalls, 1);
+  assert.equal(calls.nativeSignIn.length, 0);
+  assert.equal(calls.signInWithCredential, 0);
+  assert.equal(profile.uid, "web-uid-456");
+});
