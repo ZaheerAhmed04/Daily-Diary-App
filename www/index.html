@@ -575,7 +575,7 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
 @media print{html,body.pdf-print-mode{width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;color:#000!important;display:block!important}.pdf-print-mode>*:not(#pdfPrintView){display:none!important}#pdfPrintView{display:block!important;width:100%!important;padding:0!important;background:#fff!important;color:#000!important;font-family:"DM Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pdf-history-head{margin:0 0 8px;padding:0 0 6px;border-bottom:2px solid #000;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.pdf-history-head h1{margin:0;color:#000;font:700 17px Arial,sans-serif}.pdf-history-head p{margin:2px 0 0;color:#333;font:9.5px Arial,sans-serif}.pdf-history-summary{display:flex;flex-wrap:wrap;gap:8px;font:9px Arial,sans-serif;color:#000}.pdf-history-summary span{padding:3px 8px;border:1px solid #555;border-radius:4px;background:#f4f4f4}.pdf-history-table{width:100%;table-layout:fixed;border-collapse:collapse;border:1.5px solid #222;font:7.4px/1.32 Arial,sans-serif;color:#000}.pdf-history-table th,.pdf-history-table td{border:0.75pt solid #666;padding:4.5px 4px;vertical-align:top;text-align:left;overflow-wrap:anywhere;word-break:break-word}.pdf-history-table thead{display:table-header-group}.pdf-history-table th{background:#efefef;color:#000;font-weight:700;text-align:center;border-bottom:1.75pt solid #222;white-space:normal;font-size:7.6px}.pdf-history-table tbody tr:nth-child(even) td{background:#f7f7f7}.pdf-history-table tbody tr{break-inside:avoid;page-break-inside:avoid}.pdf-history-table .pdf-center{text-align:center}.pdf-history-table .pdf-nowrap{white-space:nowrap}.pdf-history-table .pdf-date{font-weight:700;color:#000;white-space:nowrap}.pdf-history-table .pdf-empty{color:#666;text-align:center}.pdf-history-table .pdf-status{font-weight:700;display:block;color:#000}.pdf-history-table .pdf-status.done{color:#000}.pdf-history-table .pdf-status.pending,.pdf-history-table .pdf-status.alone{color:#333}.pdf-history-table .pdf-status.qaza{color:#444}.pdf-history-table .pdf-status.missed{color:#555}.pdf-history-table .pdf-reason{display:block;margin-top:2px;font-size:6.4px;line-height:1.25;color:#333}.pdf-history-table .pdf-text{white-space:pre-wrap;font-size:7.2px;line-height:1.3}.pdf-history-table .not-submitted{color:#333;font-style:italic;text-align:center;padding:12px}.pdf-history-foot{margin-top:7px;font:8px Arial,sans-serif;color:#444;display:flex;justify-content:space-between}}
 </style>
 </head>
-<body>
+<body class="cream-theme">
 <div class="app" id="app">
 <header class="brand-header">
   <div class="header-left">
@@ -675,7 +675,7 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
     <button type="button" id="themeToggle" class="theme-drawer-button" aria-label="Switch to Light Mode" title="Switch to Light Mode" aria-pressed="false">
       <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.8 8.8 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"></path><path d="M16.7 3.2v3.1m-1.55-1.55h3.1"></path></svg>
       <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.55 4.55l1.56 1.56m11.78 11.78 1.56 1.56m0-14.9-1.56 1.56M6.11 17.89l-1.56 1.56"></path></svg>
-      <span id="themeToggleLabel" class="theme-toggle-label">Light Mode</span>
+      <span id="themeToggleLabel" class="theme-toggle-label">Dark Mode</span>
     </button>
   </div>
   <div class="nav-drawer-foot">
@@ -2991,7 +2991,7 @@ $("cancelPdfShare").onclick=()=>$("sharePdfDialog").close();
 $("closeHistoryTextDialog").onclick=()=>$("historyTextDialog").close();
 $("historyTextDialog").addEventListener("click",event=>{if(event.target===$("historyTextDialog"))$("historyTextDialog").close()});
 $("sharePdfForm").onsubmit=event=>{event.preventDefault();const days=Number($("sharePdfDays").value);$("sharePdfDialog").close();if([7,12,22,40].includes(days))printProfilePdf(days)};
-try{if(localStorage.getItem("dailyDiaryCreamTheme")==="on"){document.body.classList.add("cream-theme");syncThemeToggleUI(true)}else{syncThemeToggleUI(false)}}catch(error){syncThemeToggleUI(false)}
+try{if(localStorage.getItem("dailyDiaryCreamTheme")==="off"){document.body.classList.remove("cream-theme");syncThemeToggleUI(false)}else{document.body.classList.add("cream-theme");syncThemeToggleUI(true)}}catch(error){document.body.classList.add("cream-theme");syncThemeToggleUI(true)}
 async function draw(){
   const canvas=$("cv"),W=1080,left=58,right=W-58,contentW=right-left;
   const font="'DM Sans',Arial,sans-serif",display="'Playfair Display',Georgia,serif";

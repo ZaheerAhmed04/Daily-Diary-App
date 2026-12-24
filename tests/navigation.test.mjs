@@ -195,22 +195,22 @@ test("theme toggle moved out of main header into Appearance section of drawer an
   getEl("navMenuButton").onclick();
   assert.equal(getEl("navDrawer").classList.contains("open"), true);
 
-  // Dark theme active initially -> offers Light Mode
+  // Cream/light theme active by default -> offers Dark Mode
+  assert.equal(bodyClassList.contains("cream-theme"), true);
+  assert.equal(getEl("themeToggleLabel").textContent, "Dark Mode");
+  assert.equal(getEl("themeToggle").getAttribute("aria-pressed"), "true");
+
+  // Click switches to dark theme, updates label to Light Mode, drawer stays open
+  getEl("themeToggle").onclick();
   assert.equal(bodyClassList.contains("cream-theme"), false);
   assert.equal(getEl("themeToggleLabel").textContent, "Light Mode");
   assert.equal(getEl("themeToggle").getAttribute("aria-pressed"), "false");
+  assert.equal(getEl("navDrawer").classList.contains("open"), true);
 
-  // Click switches to cream/light theme, updates label to Dark Mode, drawer stays open
+  // Click again restores cream/light theme and Dark Mode label
   getEl("themeToggle").onclick();
   assert.equal(bodyClassList.contains("cream-theme"), true);
   assert.equal(getEl("themeToggleLabel").textContent, "Dark Mode");
   assert.equal(getEl("themeToggle").getAttribute("aria-pressed"), "true");
-  assert.equal(getEl("navDrawer").classList.contains("open"), true);
-
-  // Click again restores dark theme and Light Mode label
-  getEl("themeToggle").onclick();
-  assert.equal(bodyClassList.contains("cream-theme"), false);
-  assert.equal(getEl("themeToggleLabel").textContent, "Light Mode");
-  assert.equal(getEl("themeToggle").getAttribute("aria-pressed"), "false");
   assert.equal(getEl("navDrawer").classList.contains("open"), true);
 });
