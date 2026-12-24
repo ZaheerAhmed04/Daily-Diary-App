@@ -1,0 +1,461 @@
+import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readText = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+
+const PROXY_SECRET = "test-shared-proxy-secret-32-chars-minimum";
+const FULL_USER_HEADERS = [
+  "User ID", "Full Name", "Email", "Password Hash", "Registration Date",
+  "Account Status", "Leaderboard Opt-In", "Session Version",
+  "Reset Code Hash", "Reset Code Expiry", "Reset Attempts",
+  "Firebase_UID", "Auth_Provider", "Email_Verified", "Photo_URL", "Role", "Last_Login_At"
+];
+const FULL_ENTRY_HEADERS = [
+  "Time", "Name", "Date", "Day", "Quran", "Lecture",
+  "Fajr", "Fajr Reason", "Zuhr", "Zuhr Reason", "Asr", "Asr Reason",
+  "Maghrib", "Maghrib Reason", "Isha", "Isha Reason",
+  "Screen Time Min", "Note", "Wake Time", "Sleep Time",
+  "Sleep Duration Min", "Activities",
+  "User ID", "Entry ID", "Prayer Tracking", "Task Completion",
+  "Created At", "Updated At", "Guest Session Hash"
+];
+
+function createSheet(headers, rows = []) {
+  return {
+    headers: [...headers],
+    rows: rows.map((r) => [...r]),
+    frozenRows: 0,
+    getLastRow() { return this.rows.length + 1; },
+    getLastColumn() { return this.headers.length; },
+    getRange(row, col, rowCount = 1, colCount = 1) {
+      const sheet = this;
+      return {
+        getValues() {
+          if (row === 1) return [sheet.headers.slice(col - 1, col - 1 + colCount)];
+          const out = [];
+          for (let i = 0; i < rowCount; i++) {
+            const src = sheet.rows[row - 2 + i] || [];
+            const slice = [];
+            for (let j = 0; j < colCount; j++) {
+              slice.push(src[col - 1 + j] === undefined ? "" : src[col - 1 + j]);
+            }
+            out.push(slice);
+          }
+          return out;
+        },
+        getDisplayValues() {
+          return this.getValues().map((r) => r.map((v) => String(v === undefined || v === null ? "" : v)));
+        },
+        setValue(value) {
+          if (row === 1) {
+            sheet.headers[col - 1] = value;
+          } else {
+            const target = sheet.rows[row - 2];
+            while (target.length < col) target.push("");
+            target[col - 1] = value;
+          }
+        },
+        setValues(values) {
+          if (row === 1) {
+            const next = values[0];
+            for (let j = 0; j < next.length; j++) sheet.headers[col - 1 + j] = next[j];
+          } else {
+            for (let i = 0; i < values.length; i++) {
+              const target = sheet.rows[row - 2 + i];
+              for (let j = 0; j < values[i].length; j++) {
+                while (target.length <= col - 1 + j) target.push("");
+                target[col - 1 + j] = values[i][j];
+              }
+            }
+          }
+        }
+      };
+    },
+    appendRow(row) { this.rows.push([...row]); },
+    setFrozenRows(n) { this.frozenRows = n; },
+    deleteRow(row) { this.rows.splice(row - 2, 1); }
+  };
+}
+
+function createContext({
+  userHeaders = FULL_USER_HEADERS,
+  userRows = [],
+  entryHeaders = FULL_ENTRY_HEADERS,
+  entryRows = [],
+  proxySecret = PROXY_SECRET
+} = {}) {
+  const users = createSheet(userHeaders, userRows);
+  const entries = createSheet(entryHeaders, entryRows);
+  const book = {
+    getSheetByName(name) { return name === "Sheet2" ? users : name === "Sheet1" ? entries : null; },
+    insertSheet(name) { return name === "Sheet2" ? users : entries; },
+    getSpreadsheetTimeZone() { return "UTC"; }
+  };
+  const context = vm.createContext({
+    SpreadsheetApp: { getActiveSpreadsheet: () => book },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (key) => (key === "PROXY_SECRET" ? proxySecret : "")
+      })
+    },
+    Utilities: {
+      computeDigest: (_alg, value) => [...createHash("sha256").update(String(value)).digest()],
+      DigestAlgorithm: { SHA_256: "SHA-256" },
+      Charset: { UTF_8: "UTF-8" },
+      formatDate: (date) => date.toISOString().slice(0, 10),
+      getUuid: randomUUID
+    },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    ContentService: {
+      createTextOutput: (value) => ({ value, setMimeType() { return this; } }),
+      MimeType: { JSON: "application/json" }
+    },
+    console: { error() {}, log() {} }
+  });
+  new vm.Script(readText("AppsScript-multuser.gs")).runInContext(context);
+  const call = (body) => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(body) } }).value);
+  return { context, users, entries, call };
+}
+
+function userRow(overrides = {}) {
+  const map = {
+    "User ID": "DD-USER1",
+    "Full Name": "User One",
+    "Email": "one@example.com",
+    "Password Hash": "",
+    "Registration Date": "2026-12-01T00:00:00.000Z",
+    "Account Status": "Active",
+    "Leaderboard Opt-In": false,
+    "Session Version": 0,
+    "Reset Code Hash": "",
+    "Reset Code Expiry": "",
+    "Reset Attempts": 0,
+    "Firebase_UID": "fb-uid-1",
+    "Auth_Provider": "google.com",
+    "Email_Verified": true,
+    "Photo_URL": "https://lh3.googleusercontent.com/u1.png",
+    "Role": "user",
+    "Last_Login_At": new Date().toISOString(),
+    ...overrides
+  };
+  return FULL_USER_HEADERS.map((h) => map[h]);
+}
+
+function entryRow(overrides = {}) {
+  const map = {
+    "Time": "2026-12-24T00:00:00.000Z",
+    "Name": "User One",
+    "Date": "2026-12-24",
+    "Day": 1,
+    "Quran": true,
+    "Lecture": false,
+    "Fajr": "Jamaat", "Fajr Reason": "",
+    "Zuhr": "Alone", "Zuhr Reason": "Office",
+    "Asr": "", "Asr Reason": "",
+    "Maghrib": "Qaza", "Maghrib Reason": "Traffic",
+    "Isha": "Not prayed", "Isha Reason": "Ill",
+    "Screen Time Min": 30,
+    "Note": "Private note",
+    "Wake Time": "06:00",
+    "Sleep Time": "23:00",
+    "Sleep Duration Min": 420,
+    "Activities": "Private activity",
+    "User ID": "DD-USER1",
+    "Entry ID": "DE-ENTRY1",
+    "Prayer Tracking": JSON.stringify([
+      { status: "Jamaat", reason: "" },
+      { status: "Alone", reason: "Office" },
+      { status: "", reason: "" },
+      { status: "Qaza", reason: "Traffic" },
+      { status: "Not prayed", reason: "Ill" }
+    ]),
+    "Task Completion": JSON.stringify([
+      { id: "quran", title: "Read Quran", completed: true },
+      { id: "lecture", title: "Listen to a lecture", completed: false }
+    ]),
+    "Created At": "2026-12-24T00:00:00.000Z",
+    "Updated At": "2026-12-24T00:00:00.000Z",
+    "Guest Session Hash": "",
+    ...overrides
+  };
+  return FULL_ENTRY_HEADERS.map((h) => map[h]);
+}
+
+test("AppsScript-multuser.gs and AppsScript-doGet.gs parse cleanly", () => {
+  assert.doesNotThrow(() => new vm.Script(readText("AppsScript-multuser.gs")));
+  assert.doesNotThrow(() => new vm.Script(readText("AppsScript-doGet.gs")));
+});
+
+test("AppsScript-doGet.gs returns status-only JSON and blocks JSONP and sheet reads", () => {
+  let spreadsheetTouched = false;
+  const ctx = vm.createContext({
+    SpreadsheetApp: { getActiveSpreadsheet() { spreadsheetTouched = true; throw new Error("Should not touch sheets"); } },
+    ContentService: {
+      createTextOutput: (value) => ({ value, setMimeType() { return this; } }),
+      MimeType: { JSON: "application/json" }
+    }
+  });
+  new vm.Script(readText("AppsScript-doGet.gs")).runInContext(ctx);
+  const res = ctx.doGet({ parameter: { action: "stats", callback: "evilCallback" } });
+  const parsed = JSON.parse(res.value);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.status, "ok");
+  assert.equal("records" in parsed, false);
+  assert.equal("data" in parsed, false);
+  assert.equal(spreadsheetTouched, false);
+});
+
+test("rejects missing and invalid proxySecret and missing verifiedAuth", () => {
+  const { call } = createContext({ userRows: [userRow()] });
+
+  const missingSecret = call({ action: "getProfile", verifiedAuth: { uid: "fb-uid-1" } });
+  assert.equal(missingSecret.ok, false);
+  assert.equal(missingSecret.status, 403);
+
+  const badSecret = call({ action: "getLeaderboard", period: "today", proxySecret: "wrong-secret" });
+  assert.equal(badSecret.ok, false);
+  assert.equal(badSecret.status, 403);
+
+  const missingAuth = call({ action: "getEntries", proxySecret: PROXY_SECRET });
+  assert.equal(missingAuth.ok, false);
+  assert.equal(missingAuth.status, 401);
+
+  const badUid = call({ action: "getEntries", proxySecret: PROXY_SECRET, verifiedAuth: { uid: "   " } });
+  assert.equal(badUid.ok, false);
+  assert.equal(badUid.status, 401);
+});
+
+test("maps users strictly by Firebase_UID, ignores forged userId/role, never claims legacy accounts", () => {
+  const legacyUserRow = userRow({
+    "User ID": "DD-LEGACY",
+    "Full Name": "Same Name",
+    "Email": "same@example.com",
+    "Password Hash": "$2b$12$" + "x".repeat(53),
+    "Firebase_UID": ""
+  });
+  const { call, users } = createContext({ userRows: [legacyUserRow] });
+
+  const res = call({
+    action: "getProfile",
+    proxySecret: PROXY_SECRET,
+    userId: "DD-LEGACY",
+    role: "admin",
+    verifiedAuth: {
+      uid: "new-google-uid",
+      email: "same@example.com",
+      emailVerified: true,
+      name: "Same Name",
+      picture: "https://lh3.googleusercontent.com/new.png"
+    }
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(users.rows.length, 2, "must create a new user instead of claiming legacy row");
+  assert.notEqual(res.data.profile.userId, "DD-LEGACY");
+  assert.equal(res.data.profile.role, "user", "forged role must be ignored");
+  assert.equal(users.rows[0][FULL_USER_HEADERS.indexOf("Firebase_UID")], "", "legacy row must remain untouched");
+});
+
+test("blocks suspended accounts and prevents cross-user read, update, and delete", () => {
+  const { call } = createContext({
+    userRows: [
+      userRow({ "User ID": "DD-U1", "Firebase_UID": "fb-1", "Account Status": "Active" }),
+      userRow({ "User ID": "DD-U2", "Firebase_UID": "fb-2", "Account Status": "Active" }),
+      userRow({ "User ID": "DD-SUSP", "Firebase_UID": "fb-susp", "Account Status": "Suspended" })
+    ],
+    entryRows: [
+      entryRow({ "User ID": "DD-U1", "Entry ID": "DE-U1" }),
+      entryRow({ "User ID": "", "Entry ID": "", "Name": "Legacy Owner", "Activities": "Legacy secret" })
+    ]
+  });
+
+  // Suspended user blocked
+  const susp = call({ action: "getEntries", proxySecret: PROXY_SECRET, verifiedAuth: { uid: "fb-susp" } });
+  assert.equal(susp.ok, false);
+  assert.equal(susp.status, 403);
+
+  // User 2 cannot read User 1's entry or legacy blank row
+  const u2Read = call({ action: "getEntries", proxySecret: PROXY_SECRET, verifiedAuth: { uid: "fb-2" } });
+  assert.equal(u2Read.ok, true);
+  assert.equal(u2Read.data.entries.length, 0);
+
+  // User 2 cannot overwrite User 1's entry
+  const u2Update = call({
+    action: "saveEntry",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: { uid: "fb-2" },
+    userId: "DD-U1",
+    entry: {
+      entryId: "DE-U1",
+      date: "2026-12-24",
+      day: 1,
+      prayers: Array.from({ length: 5 }, () => ({ status: "", reason: "" })),
+      tasks: []
+    }
+  });
+  assert.equal(u2Update.ok, false);
+  assert.equal(u2Update.status, 404);
+
+  // User 2 cannot delete User 1's entry
+  const u2Del = call({
+    action: "deleteEntry",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: { uid: "fb-2" },
+    entryId: "DE-U1"
+  });
+  assert.equal(u2Del.ok, false);
+  assert.equal(u2Del.status, 404);
+});
+
+test("rejects guest and legacy password actions", () => {
+  const { call } = createContext({ userRows: [userRow()] });
+  for (const action of [
+    "startGuestSession", "getGuestEntries", "saveGuestEntry",
+    "register", "registerUser", "login", "getAuthRecord",
+    "createSession", "requestPasswordReset", "resetPassword", "logout"
+  ]) {
+    const res = call({ action, proxySecret: PROXY_SECRET, verifiedAuth: { uid: "fb-uid-1" } });
+    assert.equal(res.ok, false, `${action} must be rejected`);
+    assert.equal(res.status, 400);
+  }
+});
+
+test("restricts getAdminAnalytics and legacy archive strictly to Role === admin", () => {
+  const { call } = createContext({
+    userRows: [
+      userRow({ "User ID": "DD-U1", "Firebase_UID": "fb-user", "Role": "user" }),
+      userRow({ "User ID": "DD-ADM", "Firebase_UID": "fb-admin", "Role": "admin", "Password Hash": "secret-hash" })
+    ],
+    entryRows: [
+      entryRow({ "User ID": "DD-U1", "Entry ID": "DE-OWNED" }),
+      entryRow({ "User ID": "", "Entry ID": "", "Name": "Old Unowned", "Activities": "Archive item" })
+    ]
+  });
+
+  const denied = call({
+    action: "getAdminAnalytics",
+    proxySecret: PROXY_SECRET,
+    role: "admin",
+    verifiedAuth: { uid: "fb-user" }
+  });
+  assert.equal(denied.ok, false);
+  assert.equal(denied.status, 403);
+
+  const allowed = call({
+    action: "getAdminAnalytics",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: { uid: "fb-admin" }
+  });
+  assert.equal(allowed.ok, true);
+  assert.equal(allowed.data.summary.ownedEntries, 1);
+  assert.equal(allowed.data.summary.legacyEntriesCount, 1);
+  assert.equal(allowed.data.legacyArchive[0].legacyName, "Old Unowned");
+  assert.equal(JSON.stringify(allowed.data).includes("secret-hash"), false);
+});
+
+test("getLeaderboard returns only active opted-in anonymized summaries", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const { call } = createContext({
+    userRows: [
+      userRow({ "User ID": "DD-OPTIN", "Full Name": "Secret Name", "Email": "secret@example.com", "Firebase_UID": "fb-1", "Leaderboard Opt-In": true }),
+      userRow({ "User ID": "DD-PRIVATE", "Full Name": "Hidden Name", "Firebase_UID": "fb-2", "Leaderboard Opt-In": false }),
+      userRow({ "User ID": "DD-SUSP", "Full Name": "Suspended Name", "Firebase_UID": "fb-3", "Leaderboard Opt-In": true, "Account Status": "Suspended" })
+    ],
+    entryRows: [
+      entryRow({ "User ID": "DD-OPTIN", "Date": today }),
+      entryRow({ "User ID": "DD-PRIVATE", "Date": today }),
+      entryRow({ "User ID": "DD-SUSP", "Date": today }),
+      entryRow({ "User ID": "", "Date": today, "Name": "Legacy Name" })
+    ]
+  });
+
+  const res = call({ action: "getLeaderboard", period: "today", proxySecret: PROXY_SECRET });
+  assert.equal(res.ok, true);
+  assert.equal(res.data.leaderboard.length, 1);
+  const item = res.data.leaderboard[0];
+  assert.match(item.alias, /^Member [0-9A-F]{4}$/);
+  for (const forbidden of ["name", "email", "photoURL", "uid", "userId", "prayers", "notes", "activities", "screenTimeMinutes"]) {
+    assert.equal(forbidden in item, false, `leaderboard must not expose ${forbidden}`);
+  }
+});
+
+test("setupDailyDiarySheets appends missing headers without modifying existing Sheet1 or Sheet2 rows", () => {
+  const sixColHeaders = ["User_ID", "Full_Name", "Email", "Password_Hash", "Registration_Date", "Account_Status"];
+  const oldUser = ["DD-OLD", "Old User", "old@example.com", "$2b$12$" + "a".repeat(53), "2026-01-01", "Active"];
+  const legacyEntryHeaders = FULL_ENTRY_HEADERS.slice(0, 22);
+  const oldEntry = legacyEntryHeaders.map((h, i) => (h === "Name" ? "Legacy Keep" : h === "Date" ? "2026-01-02" : `v${i}`));
+
+  const { context, users, entries, call } = createContext({
+    userHeaders: sixColHeaders,
+    userRows: [oldUser],
+    entryHeaders: legacyEntryHeaders,
+    entryRows: [oldEntry]
+  });
+
+  // doPost must NOT run setup automatically
+  const beforeHeaders = [...users.headers];
+  const req = call({ action: "getProfile", proxySecret: PROXY_SECRET, verifiedAuth: { uid: "fb-1" } });
+  assert.equal(req.ok, false);
+  assert.equal(req.status, 503);
+  assert.deepEqual(users.headers, beforeHeaders);
+
+  // Explicit manual setup appends missing columns without altering existing data rows
+  context.setupDailyDiarySheets();
+  assert.deepEqual(users.rows[0], oldUser);
+  assert.deepEqual(entries.rows[0], oldEntry);
+  assert.ok(users.headers.includes("Firebase_UID"));
+  assert.ok(users.headers.includes("Role"));
+  assert.ok(users.headers.includes("Last_Login_At"));
+  assert.ok(entries.headers.includes("User ID"));
+  assert.ok(entries.headers.includes("Entry ID"));
+});
+
+test("normalizes legacy prayer values, preserves empty status, and allows blank Day", () => {
+  const { call, entries } = createContext({
+    userRows: [userRow({ "User ID": "DD-U1", "Firebase_UID": "fb-1" })]
+  });
+
+  const saved = call({
+    action: "saveEntry",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: { uid: "fb-1" },
+    entry: {
+      date: "2026-12-24",
+      day: "",
+      p: [
+        { s: "Jamaat", r: "" },
+        { s: "Akele", r: "Travelling" },
+        { s: "Qaza", r: "Overslept" },
+        { s: "Nahi", r: "Sick" },
+        { s: "", r: "" }
+      ],
+      quran: 1,
+      lecture: 0,
+      social: 45,
+      wakeTime: "06:30",
+      sleepTime: "23:00",
+      activities: "Study",
+      note: "Good day"
+    }
+  });
+
+  assert.equal(saved.ok, true);
+  assert.equal(saved.data.entry.day, "");
+  assert.deepEqual(
+    saved.data.entry.prayers.map((p) => p.status),
+    ["Jamaat", "Alone", "Qaza", "Not prayed", ""]
+  );
+  assert.equal(entries.rows.length, 1);
+
+  // Re-reading must preserve the empty 5th prayer status (never default to Jamaat)
+  const readBack = call({ action: "getEntries", proxySecret: PROXY_SECRET, verifiedAuth: { uid: "fb-1" } });
+  assert.equal(readBack.ok, true);
+  assert.equal(readBack.data.entries[0].prayers[4].status, "");
+  assert.equal(readBack.data.entries[0].day, "");
+});

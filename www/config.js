@@ -1,4 +1,16 @@
-// Google Apps Script is the only API endpoint for browser and Android clients.
-// Do not use a relative /api path here: on localhost that targets the static
-// preview server, which cannot handle POST requests.
-window.DAILY_DIARY_API_URL = "https://script.google.com/macros/s/AKfycbziPCvO-SvmS9qWD-mpsSg03feeLHtQakvikhmNJ10cAd0rJYxjJNgQ9O4-7QBl1T6KVg/exec";
+// Daily Diary API Endpoint Configuration.
+// All data and authentication requests route through the Netlify Function proxy,
+// which verifies Firebase ID tokens and forwards only allow-listed actions to
+// Google Apps Script. No Apps Script URLs or secrets belong in frontend code.
+(function () {
+  var isNative = Boolean(
+    window.Capacitor &&
+    typeof window.Capacitor.isNativePlatform === "function" &&
+    window.Capacitor.isNativePlatform()
+  );
+  // Website (Netlify production) and local dev server (scripts/dev-server.mjs)
+  // both serve the proxy at same-origin /api. Native Android uses production HTTPS.
+  window.DAILY_DIARY_API_URL = isNative
+    ? "https://dailydairyapp.netlify.app/api"
+    : "/api";
+})();

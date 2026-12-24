@@ -35,9 +35,18 @@ createServer(async (request, response) => {
       chunks.push(chunk);
     }
     const body = Buffer.concat(chunks);
+    const forwardedHeaders = {
+      "content-type": request.headers["content-type"] || "application/json"
+    };
+    if (request.headers.authorization) {
+      forwardedHeaders.authorization = request.headers.authorization;
+    }
+    if (request.headers.origin) {
+      forwardedHeaders.origin = request.headers.origin;
+    }
     const apiRequest = new Request(`http://${host}:${port}${requestUrl.pathname}${requestUrl.search}`, {
       method: request.method,
-      headers: { "content-type": request.headers["content-type"] || "application/json" },
+      headers: forwardedHeaders,
       ...(request.method === "GET" || request.method === "HEAD" ? {} : { body })
     });
     try {
