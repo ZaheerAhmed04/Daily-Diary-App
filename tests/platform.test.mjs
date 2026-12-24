@@ -35,13 +35,14 @@ test("active frontend references only DOM IDs present in www/index.html", () => 
   assert.deepEqual(missing, []);
 });
 
-test("active frontend routes exclusively through the Netlify /api proxy with no direct Apps Script URLs", () => {
+test("active frontend routes through Cloudflare Worker in production and /api locally with no direct Apps Script URLs", () => {
   const config = read("www/config.js");
   const html = read("www/index.html");
   const toml = read("netlify.toml");
 
-  assert.doesNotMatch(config, /script\.google\.com|AKfycb/i);
+  assert.doesNotMatch(config, /script\.google\.com|AKfycb|PROXY_SECRET/i);
   assert.doesNotMatch(html, /script\.google\.com|SCRIPT_URL|no-cors|fetchStatsJsonp|confirmSavedRecord/i);
+  assert.match(config, /https:\/\/daily-diary-api\.zaheerkhanzaheer015\.workers\.dev\//);
   assert.match(config, /\/api/);
   assert.match(toml, /publish\s*=\s*"www"/);
   assert.match(toml, /functions\s*=\s*"netlify\/functions"/);
@@ -49,8 +50,9 @@ test("active frontend routes exclusively through the Netlify /api proxy with no 
   assert.match(toml, /to\s*=\s*"\/\.netlify\/functions\/api"/);
 });
 
-test("frontend, Netlify proxy, and Apps Script action contracts stay aligned", () => {
+test("frontend, Cloudflare Worker, Netlify proxy, and Apps Script action contracts stay aligned", () => {
   const html = read("www/index.html");
+  const worker = read("cloudflare/worker.js");
   const proxy = read("netlify/functions/api.mjs");
   const appsScript = read("AppsScript-multuser.gs");
 
@@ -66,6 +68,7 @@ test("frontend, Netlify proxy, and Apps Script action contracts stay aligned", (
 
   for (const action of expectedActions) {
     assert.ok(html.includes(`"${action}"`), `www/index.html must reference action ${action}`);
+    assert.ok(worker.includes(`"${action}"`), `cloudflare/worker.js must allow-list action ${action}`);
     assert.ok(proxy.includes(`"${action}"`), `netlify/functions/api.mjs must allow-list action ${action}`);
     assert.ok(appsScript.includes(`"${action}"`), `AppsScript-multuser.gs must handle action ${action}`);
   }

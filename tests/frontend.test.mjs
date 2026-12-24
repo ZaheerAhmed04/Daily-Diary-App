@@ -8,17 +8,31 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
-test("www/config.js uses /api on web and production Netlify /api on native Android with no Apps Script URL", () => {
+test("www/config.js routes production web and Android to Cloudflare Worker and keeps /api for local dev", () => {
   const code = read("www/config.js");
-  assert.doesNotMatch(code, /script\.google\.com|AKfycb/i);
+  const workerUrl = "https://daily-diary-api.zaheerkhanzaheer015.workers.dev/";
+  assert.doesNotMatch(code, /script\.google\.com|AKfycb|PROXY_SECRET/i);
 
-  const webWin = {};
-  vm.runInNewContext(code, { window: webWin });
-  assert.equal(webWin.DAILY_DIARY_API_URL, "/api");
+  const prodWebWin = { location: { origin: "https://dailydairyapp.netlify.app" } };
+  vm.runInNewContext(code, { window: prodWebWin });
+  assert.equal(prodWebWin.DAILY_DIARY_API_URL, workerUrl);
 
-  const androidWin = { Capacitor: { isNativePlatform: () => true } };
+  const bareWebWin = {};
+  vm.runInNewContext(code, { window: bareWebWin });
+  assert.equal(bareWebWin.DAILY_DIARY_API_URL, workerUrl);
+
+  const androidWin = {
+    location: { origin: "https://localhost" },
+    Capacitor: { isNativePlatform: () => true }
+  };
   vm.runInNewContext(code, { window: androidWin });
-  assert.equal(androidWin.DAILY_DIARY_API_URL, "https://dailydairyapp.netlify.app/api");
+  assert.equal(androidWin.DAILY_DIARY_API_URL, workerUrl);
+
+  for (const localOrigin of ["http://127.0.0.1:8000", "http://localhost:8000"]) {
+    const localWin = { location: { origin: localOrigin } };
+    vm.runInNewContext(code, { window: localWin });
+    assert.equal(localWin.DAILY_DIARY_API_URL, "/api");
+  }
 });
 
 test("www/firebase-auth.js exposes getIdToken(forceRefresh), rejects when signed out, and prevents duplicate init", async () => {
