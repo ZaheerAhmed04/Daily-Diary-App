@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "605232166353",
+    "project_id": "daily-diary-f5ca8",
+    "storage_bucket": "daily-diary-f5ca8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:605232166353:android:7a493a60aec349f41b9cf0",
+        "android_client_info": {
+          "package_name": "com.zaheer.dailydiary"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "605232166353-2odiie2vol4r4csvu08d12284ba8aatd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zaheer.dailydiary",
+            "certificate_hash": "24d895f9797cebb38c4484cbef0dd578a45cbe3c"
+          }
+        },
+        {
+          "client_id": "605232166353-d3tlbadit2r8b4e35dfp0ad3dmti81m3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zaheer.dailydiary",
+            "certificate_hash": "ad6bb924160fb7908d0b0e0d235788f98884a220"
+          }
+        },
+        {
+          "client_id": "605232166353-gafdfqrcr7hfu095fjg84h0tpgvnpmkt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTbSRiyvRkyGarKO16hqnn-cYZtpmNius"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "605232166353-gafdfqrcr7hfu095fjg84h0tpgvnpmkt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
