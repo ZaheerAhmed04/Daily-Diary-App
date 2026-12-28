@@ -359,16 +359,65 @@ test("restricts getAdminAnalytics and legacy archive strictly to Role === admin"
   assert.equal(JSON.stringify(allowed.data).includes("secret-hash"), false);
 });
 
-test("getLeaderboard returns only active opted-in anonymized summaries", () => {
+test("getLeaderboard returns only Full_Name, Photo_URL, and approved stats for active opted-in users", () => {
   const today = new Date().toISOString().slice(0, 10);
   const { call } = createContext({
     userRows: [
-      userRow({ "User ID": "DD-OPTIN", "Full Name": "Secret Name", "Email": "secret@example.com", "Firebase_UID": "fb-1", "Leaderboard Opt-In": true }),
-      userRow({ "User ID": "DD-PRIVATE", "Full Name": "Hidden Name", "Firebase_UID": "fb-2", "Leaderboard Opt-In": false }),
-      userRow({ "User ID": "DD-SUSP", "Full Name": "Suspended Name", "Firebase_UID": "fb-3", "Leaderboard Opt-In": true, "Account Status": "Suspended" })
+      userRow({
+        "User ID": "DD-OPTIN",
+        "Full Name": "Ayesha Khan",
+        "Email": "ayesha@example.com",
+        "Firebase_UID": "fb-1",
+        "Photo_URL": "https://lh3.googleusercontent.com/ayesha.png",
+        "Leaderboard Opt-In": true
+      }),
+      userRow({
+        "User ID": "DD-NOPHOTO",
+        "Full Name": "Bilal Ahmed",
+        "Email": "bilal@example.com",
+        "Firebase_UID": "fb-nophoto",
+        "Photo_URL": "javascript:alert(1)",
+        "Leaderboard Opt-In": true
+      }),
+      userRow({
+        "User ID": "DD-EMAILNAME",
+        "Full Name": "leak@example.com",
+        "Email": "leak@example.com",
+        "Firebase_UID": "fb-email",
+        "Photo_URL": "",
+        "Leaderboard Opt-In": true
+      }),
+      userRow({
+        "User ID": "DD-PHONENAME",
+        "Full Name": "+91 98765 43210",
+        "Email": "phone@example.com",
+        "Firebase_UID": "fb-phone",
+        "Photo_URL": "",
+        "Leaderboard Opt-In": true
+      }),
+      userRow({
+        "User ID": "DD-PRIVATE",
+        "Full Name": "Hidden Name",
+        "Email": "hidden@example.com",
+        "Firebase_UID": "fb-2",
+        "Photo_URL": "https://lh3.googleusercontent.com/hidden.png",
+        "Leaderboard Opt-In": false
+      }),
+      userRow({
+        "User ID": "DD-SUSP",
+        "Full Name": "Suspended Name",
+        "Email": "susp@example.com",
+        "Firebase_UID": "fb-3",
+        "Photo_URL": "https://lh3.googleusercontent.com/susp.png",
+        "Leaderboard Opt-In": true,
+        "Account Status": "Suspended"
+      })
     ],
     entryRows: [
       entryRow({ "User ID": "DD-OPTIN", "Date": today }),
+      entryRow({ "User ID": "DD-NOPHOTO", "Date": today }),
+      entryRow({ "User ID": "DD-EMAILNAME", "Date": today }),
+      entryRow({ "User ID": "DD-PHONENAME", "Date": today }),
       entryRow({ "User ID": "DD-PRIVATE", "Date": today }),
       entryRow({ "User ID": "DD-SUSP", "Date": today }),
       entryRow({ "User ID": "", "Date": today, "Name": "Legacy Name" })
@@ -377,12 +426,232 @@ test("getLeaderboard returns only active opted-in anonymized summaries", () => {
 
   const res = call({ action: "getLeaderboard", period: "today", proxySecret: PROXY_SECRET });
   assert.equal(res.ok, true);
-  assert.equal(res.data.leaderboard.length, 1);
-  const item = res.data.leaderboard[0];
-  assert.match(item.alias, /^Member [0-9A-F]{4}$/);
-  for (const forbidden of ["name", "email", "photoURL", "uid", "userId", "prayers", "notes", "activities", "screenTimeMinutes"]) {
-    assert.equal(forbidden in item, false, `leaderboard must not expose ${forbidden}`);
+  assert.equal(res.data.leaderboard.length, 4);
+
+  const byName = Object.fromEntries(res.data.leaderboard.map((r) => [r.Full_Name, r]));
+  assert.equal(byName["Ayesha Khan"].Photo_URL, "https://lh3.googleusercontent.com/ayesha.png");
+  assert.equal(byName["Bilal Ahmed"].Photo_URL, "", "unsafe Photo_URL must be stripped");
+
+  const rawJson = JSON.stringify(res.data.leaderboard);
+  assert.equal(rawJson.includes("Hidden Name"), false, "opted-out user name must be excluded");
+  assert.equal(rawJson.includes("hidden.png"), false, "opted-out user photo must be excluded");
+  assert.equal(rawJson.includes("Suspended Name"), false, "suspended user must be excluded");
+  assert.equal(rawJson.includes("Legacy Name"), false, "legacy unowned row must be excluded");
+  assert.equal(rawJson.includes("ayesha@example.com"), false, "email must never leak");
+  assert.equal(rawJson.includes("leak@example.com"), false, "email stored in Full Name must be sanitized");
+  assert.equal(rawJson.includes("+91 98765 43210"), false, "phone number stored in Full Name must be sanitized");
+  assert.equal(rawJson.includes("fb-1"), false, "Firebase UID must never leak");
+  assert.equal(rawJson.includes("DD-OPTIN"), false, "internal User ID must never leak");
+
+  const allowedKeys = new Set([
+    "Full_Name",
+    "Photo_URL",
+    "completedTasks",
+    "completionPercent",
+    "consistencyPercent",
+    "productivityPoints",
+    "rating",
+    "currentStreak",
+    "longestStreak",
+    "prayerBadgeCount",
+    "totalBadges",
+    "isSelf",
+    "rank"
+  ]);
+  for (const item of res.data.leaderboard) {
+    assert.deepEqual(
+      Object.keys(item).filter((k) => !allowedKeys.has(k)),
+      [],
+      "leaderboard item must contain only allow-listed public fields"
+    );
+    for (const forbidden of [
+      "alias", "name", "email", "photoURL", "uid", "firebaseUid", "userId",
+      "phone", "phoneNumber", "prayers", "qaza", "qazaPrayersCount", "notes", "activities", "screenTimeMinutes"
+    ]) {
+      assert.equal(forbidden in item, false, `leaderboard must not expose ${forbidden}`);
+    }
   }
+  assert.ok(Array.isArray(res.data.streakLeaderboard), "streakLeaderboard must be returned");
+  assert.ok(Array.isArray(res.data.achievementLeaderboard), "achievementLeaderboard must be returned");
+});
+
+test("Prayer streak engine computes Jamaat/Alone streaks, tracks Qaza separately, blocks forged claims & duplicates, unlocks 3..365 badges once, and sets isSelf safely", () => {
+  const utcNow = new Date();
+  const ymdUtc = (dt) => dt.toISOString().slice(0, 10);
+  const addUtcDays = (base, delta) => {
+    const dt = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + delta));
+    return ymdUtc(dt);
+  };
+  const today = ymdUtc(utcNow);
+  const yesterday = addUtcDays(utcNow, -1);
+
+  const makeAllFive = (statuses) => statuses.map((s) => ({ status: s, reason: s === "Jamaat" ? "" : "Reason" }));
+  const makePrayerEntryRow = ({ userId, date, statuses, updatedAt = "", entryId = "" }) => entryRow({
+    "User ID": userId,
+    "Entry ID": entryId || `DE-${userId}-${date}`,
+    "Date": date,
+    "Prayer Tracking": JSON.stringify(makeAllFive(statuses)),
+    "Updated At": updatedAt || `${date}T12:00:00Z`
+  });
+
+  // Build 365 consecutive on-time days (mixing Jamaat and Alone) for User A ending yesterday
+  const userARows = [];
+  for (let i = 365; i >= 1; i--) {
+    const dt = addUtcDays(utcNow, -i);
+    userARows.push(makePrayerEntryRow({
+      userId: "DD-A",
+      date: dt,
+      statuses: i % 2 === 0
+        ? ["Jamaat", "Jamaat", "Jamaat", "Jamaat", "Jamaat"]
+        : ["Alone", "Jamaat", "Alone", "Jamaat", "Alone"]
+    }));
+  }
+  // Future-dated entry beyond local today must NOT count
+  userARows.push(makePrayerEntryRow({
+    userId: "DD-A",
+    date: addUtcDays(utcNow, 5),
+    statuses: ["Jamaat", "Jamaat", "Jamaat", "Jamaat", "Jamaat"]
+  }));
+
+  // User B: 5-day streak then 1 Qaza day (breaks streak, Qaza tracked separately) then 2-day run ending today
+  const userBRows = [];
+  for (let i = 8; i >= 4; i--) {
+    userBRows.push(makePrayerEntryRow({
+      userId: "DD-B",
+      date: addUtcDays(utcNow, -i),
+      statuses: ["Jamaat", "Alone", "Jamaat", "Jamaat", "Alone"]
+    }));
+  }
+  // Qaza day 3 days ago breaks streak!
+  userBRows.push(makePrayerEntryRow({
+    userId: "DD-B",
+    date: addUtcDays(utcNow, -3),
+    statuses: ["Jamaat", "Jamaat", "Qaza", "Jamaat", "Jamaat"]
+  }));
+  // Missed/empty day 2 days ago
+  userBRows.push(makePrayerEntryRow({
+    userId: "DD-B",
+    date: addUtcDays(utcNow, -2),
+    statuses: ["Jamaat", "Jamaat", "Not prayed", "Jamaat", "Jamaat"]
+  }));
+  // Duplicate rows for yesterday: earlier all-Jamaat, later incomplete (Qaza) -> latest wins (anti-farming)
+  userBRows.push(makePrayerEntryRow({
+    userId: "DD-B",
+    date: yesterday,
+    statuses: ["Jamaat", "Jamaat", "Jamaat", "Jamaat", "Jamaat"],
+    updatedAt: `${yesterday}T08:00:00Z`,
+    entryId: "DE-DUP-1"
+  }));
+  userBRows.push(makePrayerEntryRow({
+    userId: "DD-B",
+    date: yesterday,
+    statuses: ["Jamaat", "Jamaat", "Jamaat", "Qaza", "Jamaat"],
+    updatedAt: `${yesterday}T22:00:00Z`,
+    entryId: "DE-DUP-2"
+  }));
+  userBRows.push(makePrayerEntryRow({
+    userId: "DD-B",
+    date: today,
+    statuses: ["Jamaat", "Jamaat", "Jamaat", "Jamaat", "Jamaat"]
+  }));
+
+  // Opted-out User C with 10-day streak (must NEVER appear publicly)
+  const userCRows = [];
+  for (let i = 10; i >= 1; i--) {
+    userCRows.push(makePrayerEntryRow({
+      userId: "DD-C",
+      date: addUtcDays(utcNow, -i),
+      statuses: ["Jamaat", "Jamaat", "Jamaat", "Jamaat", "Jamaat"]
+    }));
+  }
+
+  const { call } = createContext({
+    userRows: [
+      userRow({ "User ID": "DD-A", "Full Name": "Umar Farooq", "Firebase_UID": "fb-a", "Email": "umar@example.com", "Leaderboard Opt-In": true }),
+      userRow({ "User ID": "DD-B", "Full Name": "Bilal Siddiqui", "Firebase_UID": "fb-b", "Email": "bilal@example.com", "Leaderboard Opt-In": true }),
+      userRow({ "User ID": "DD-C", "Full Name": "Private User", "Firebase_UID": "fb-c", "Email": "priv@example.com", "Leaderboard Opt-In": false })
+    ],
+    entryRows: [...userARows, ...userBRows, ...userCRows]
+  });
+
+  // 1. User A: 365 consecutive on-time days -> all 11 prayer badges unlocked once!
+  const entriesA = call({
+    action: "getEntries",
+    proxySecret: PROXY_SECRET,
+    localDate: "2099-01-01", // Far-future spoof must be ignored/clamped!
+    verifiedAuth: { uid: "fb-a", email: "umar@example.com", emailVerified: true }
+  });
+  assert.equal(entriesA.ok, true);
+  assert.equal(entriesA.data.prayerStats.currentStreak, 365);
+  assert.equal(entriesA.data.prayerStats.longestStreak, 365);
+  assert.equal(entriesA.data.prayerStats.prayerBadgeCount, 11);
+  assert.equal(entriesA.data.prayerStats.todayStr, today, "Spoofed future localDate must fall back to server date");
+  assert.deepEqual(
+    entriesA.data.prayerStats.earnedPrayerBadges.map((b) => b.days),
+    [3, 7, 12, 22, 30, 40, 60, 90, 100, 180, 365]
+  );
+
+  // 2. User B: Qaza tracked separately, duplicate latest Qaza disqualifies yesterday, forged save claims ignored
+  const entriesB = call({
+    action: "getEntries",
+    proxySecret: PROXY_SECRET,
+    localDate: today,
+    verifiedAuth: { uid: "fb-b", email: "bilal@example.com", emailVerified: true }
+  });
+  assert.equal(entriesB.ok, true);
+  assert.equal(entriesB.data.prayerStats.longestStreak, 5);
+  assert.equal(entriesB.data.prayerStats.currentStreak, 1, "Only today qualifies; yesterday's latest update had Qaza");
+  assert.equal(entriesB.data.prayerStats.qazaPrayersCount, 2, "2 Qaza prayers tracked separately (3 days ago + yesterday)");
+  assert.equal(entriesB.data.prayerStats.qazaDaysCount, 2);
+  assert.equal(entriesB.data.prayerStats.prayerBadgeCount, 1, "Only 3-day badge earned and kept after break");
+
+  // 3. Duplicate submission for existing date returns 409; forged streak fields ignored
+  const dupSave = call({
+    action: "saveEntry",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: { uid: "fb-b", email: "bilal@example.com", emailVerified: true },
+    entry: {
+      date: today,
+      prayers: makeAllFive(["Jamaat", "Jamaat", "Jamaat", "Jamaat", "Jamaat"]),
+      tasks: [{ id: "quran", title: "Read Quran", completed: true }],
+      currentStreak: 999,
+      longestStreak: 999,
+      badges: ["streak-365"]
+    }
+  });
+  assert.equal(dupSave.ok, false);
+  assert.equal(dupSave.status, 409);
+
+  // 4. Signed-out leaderboard sets isSelf: false for everyone and excludes opted-out User C
+  const pubLb = call({ action: "getLeaderboard", period: "today", proxySecret: PROXY_SECRET });
+  assert.equal(pubLb.ok, true);
+  assert.equal(pubLb.data.streakLeaderboard.length, 2);
+  assert.equal(pubLb.data.streakLeaderboard[0].Full_Name, "Umar Farooq");
+  assert.equal(pubLb.data.streakLeaderboard[0].currentStreak, 365);
+  assert.equal(pubLb.data.streakLeaderboard[0].isSelf, false);
+  assert.equal(pubLb.data.streakLeaderboard[1].Full_Name, "Bilal Siddiqui");
+  assert.equal(pubLb.data.streakLeaderboard[1].currentStreak, 1);
+  assert.equal(pubLb.data.streakLeaderboard[1].longestStreak, 5);
+  assert.equal(pubLb.data.achievementLeaderboard[0].Full_Name, "Umar Farooq");
+  assert.equal(pubLb.data.achievementLeaderboard[0].prayerBadgeCount, 11);
+  assert.equal(pubLb.data.achievementLeaderboard[1].prayerBadgeCount, 1);
+  assert.equal(JSON.stringify(pubLb.data).includes("Private User"), false);
+  assert.equal(JSON.stringify(pubLb.data).includes("fb-a"), false);
+  assert.equal(JSON.stringify(pubLb.data).includes("qaza"), false);
+
+  // 5. Authenticated leaderboard highlights ONLY the caller's own row via isSelf without exposing UID
+  const authLb = call({
+    action: "getLeaderboard",
+    period: "today",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: { uid: "fb-b", email: "bilal@example.com", emailVerified: true }
+  });
+  assert.equal(authLb.ok, true);
+  assert.equal(authLb.data.streakLeaderboard[0].isSelf, false);
+  assert.equal(authLb.data.streakLeaderboard[1].isSelf, true);
+  assert.equal(authLb.data.achievementLeaderboard[1].isSelf, true);
+  assert.equal(JSON.stringify(authLb.data).includes("fb-b"), false);
+  assert.equal(JSON.stringify(authLb.data).includes("bilal@example.com"), false);
 });
 
 test("setupDailyDiarySheets appends missing headers without modifying existing Sheet1 or Sheet2 rows", () => {
@@ -458,4 +727,113 @@ test("normalizes legacy prayer values, preserves empty status, and allows blank 
   assert.equal(readBack.ok, true);
   assert.equal(readBack.data.entries[0].prayers[4].status, "");
   assert.equal(readBack.data.entries[0].day, "");
+});
+
+test("Google profile sync creates new users, updates existing accounts by Firebase_UID, and never overwrites with empty data", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const { call, users } = createContext({
+    userRows: [
+      userRow({
+        "User ID": "DD-EXIST",
+        "Full Name": "Member",
+        "Email": "exist@example.com",
+        "Firebase_UID": "fb-exist-uid",
+        "Photo_URL": "",
+        "Leaderboard Opt-In": true
+      })
+    ],
+    entryRows: [
+      entryRow({ "User ID": "DD-EXIST", "Date": today })
+    ]
+  });
+
+  // 1. Existing user signs in with real Google name and HTTPS photo -> updates row matched by Firebase_UID
+  const updated = call({
+    action: "getProfile",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: {
+      uid: "fb-exist-uid",
+      email: "exist@example.com",
+      emailVerified: true,
+      name: "Ayesha Siddiqui",
+      picture: "https://lh3.googleusercontent.com/a/ayesha-real=s96-c"
+    }
+  });
+  assert.equal(updated.ok, true);
+  assert.equal(updated.data.profile.fullName, "Ayesha Siddiqui");
+  assert.equal(updated.data.profile.photoURL, "https://lh3.googleusercontent.com/a/ayesha-real=s96-c");
+  assert.equal(users.rows.length, 1);
+
+  // 2. Existing user signs in with missing name/photo and invalid http:// URL -> preserves valid data
+  const missingSync = call({
+    action: "getProfile",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: {
+      uid: "fb-exist-uid",
+      email: "exist@example.com",
+      emailVerified: true,
+      name: "",
+      picture: "http://insecure.example.com/photo.jpg"
+    }
+  });
+  assert.equal(missingSync.ok, true);
+  assert.equal(missingSync.data.profile.fullName, "Ayesha Siddiqui");
+  assert.equal(missingSync.data.profile.photoURL, "https://lh3.googleusercontent.com/a/ayesha-real=s96-c");
+
+  // 3. New Google user with valid name/photo -> creates row with actual Google identity (opted out by default)
+  const created = call({
+    action: "getProfile",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: {
+      uid: "fb-new-uid",
+      email: "newuser@example.com",
+      emailVerified: true,
+      name: "Omar Farooq",
+      picture: "https://lh3.googleusercontent.com/a/omar-real=s96-c"
+    }
+  });
+  assert.equal(created.ok, true);
+  assert.equal(created.data.profile.fullName, "Omar Farooq");
+  assert.equal(created.data.profile.photoURL, "https://lh3.googleusercontent.com/a/omar-real=s96-c");
+  assert.equal(created.data.profile.leaderboardOptIn, false);
+  assert.equal(users.rows.length, 2);
+
+  // 4. New Google user with missing profile data -> does NOT fabricate "Daily Diary User" or email prefix
+  const createdBlank = call({
+    action: "getProfile",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: {
+      uid: "fb-blank-uid",
+      email: "blankuser@example.com",
+      emailVerified: true,
+      name: "",
+      picture: ""
+    }
+  });
+  assert.equal(createdBlank.ok, true);
+  assert.equal(createdBlank.data.profile.fullName, "");
+  assert.equal(createdBlank.data.profile.photoURL, "");
+
+  // 5. Same email as existing account with DIFFERENT Firebase_UID must NEVER claim existing row
+  const differentUid = call({
+    action: "getProfile",
+    proxySecret: PROXY_SECRET,
+    verifiedAuth: {
+      uid: "fb-other-uid",
+      email: "exist@example.com",
+      emailVerified: true,
+      name: "Other Person",
+      picture: "https://lh3.googleusercontent.com/other.png"
+    }
+  });
+  assert.equal(differentUid.ok, true);
+  assert.notEqual(differentUid.data.profile.userId, "DD-EXIST");
+  assert.equal(users.rows.length, 4);
+
+  // 6. Leaderboard reflects synced Google name and HTTPS photo for active opted-in user only
+  const lb = call({ action: "getLeaderboard", period: "today", proxySecret: PROXY_SECRET });
+  assert.equal(lb.ok, true);
+  assert.equal(lb.data.leaderboard.length, 1);
+  assert.equal(lb.data.leaderboard[0].Full_Name, "Ayesha Siddiqui");
+  assert.equal(lb.data.leaderboard[0].Photo_URL, "https://lh3.googleusercontent.com/a/ayesha-real=s96-c");
 });

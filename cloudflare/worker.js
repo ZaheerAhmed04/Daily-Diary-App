@@ -82,7 +82,40 @@ const FORBIDDEN_ENTRY_KEYS = new Set([
   "token",
   "idtoken",
   "guesttoken",
-  "guestsessionhash"
+  "guestsessionhash",
+  "currentstreak",
+  "longeststreak",
+  "streak",
+  "streaks",
+  "badges",
+  "earnedbadges",
+  "earnedbadgeids",
+  "prayerstats",
+  "prayerbadgecount",
+  "totalbadges",
+  "isself"
+]);
+
+const ALLOWED_BADGE_IDS = new Set([
+  "streak-3",
+  "streak-7",
+  "streak-12",
+  "streak-22",
+  "streak-30",
+  "streak-40",
+  "streak-60",
+  "streak-90",
+  "streak-100",
+  "streak-180",
+  "streak-365",
+  "special-perfect-day",
+  "special-perfect-week",
+  "special-quran-30",
+  "special-learning-30",
+  "special-early-riser",
+  "special-comeback",
+  "special-consistency-king",
+  "special-personal-best"
 ]);
 
 const textEncoder = new TextEncoder();
@@ -361,6 +394,183 @@ export async function verifyFirebaseIdToken(
   };
 }
 
+const ALLOWED_LEADERBOARD_RATINGS = new Set([
+  "Excellent",
+  "Strong",
+  "Developing",
+  "Getting started"
+]);
+
+function sanitizePhotoUrl(value) {
+  if (typeof value !== "string") return "";
+  const url = value.trim();
+  if (!url || url.length > 1000 || /[\u0000-\u001f\u007f\s"'<>\\]/.test(url)) {
+    return "";
+  }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || !parsed.hostname) {
+      return "";
+    }
+    return url;
+  } catch {
+    return "";
+  }
+}
+
+function sanitizePublicFullName(rawName, rawItem) {
+  const name = typeof rawName === "string"
+    ? rawName.trim().replace(/\s+/g, " ").slice(0, 80).trim()
+    : "";
+  if (!name) return "Member";
+  const lower = name.toLowerCase();
+  if (rawItem && typeof rawItem === "object") {
+    for (const secretKey of ["email", "Email", "uid", "firebaseUid", "Firebase_UID", "userId", "User_ID", "phone", "phoneNumber"]) {
+      const val = rawItem[secretKey];
+      if (typeof val === "string" && val.trim() && lower === val.trim().toLowerCase()) {
+        return "Member";
+      }
+    }
+  }
+  if (/\S+@\S+\.\S+/.test(name)) return "Member";
+  if (/^\+?[\d\s().-]{7,20}$/.test(name)) return "Member";
+  return name;
+}
+
+function isOptedOutOrInactive(item) {
+  for (const key of ["leaderboardOptIn", "optedIn", "Leaderboard Opt-In"]) {
+    if (key in item) {
+      const val = item[key];
+      if (val === false || String(val).trim().toLowerCase() === "false") {
+        return true;
+      }
+    }
+  }
+  if ("accountStatus" in item || "Account Status" in item) {
+    const status = String(item.accountStatus ?? item["Account Status"] ?? "").trim().toLowerCase();
+    if (status && status !== "active") {
+      return true;
+    }
+  }
+  return false;
+}
+
+function clampStat(value, min, max) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return min;
+  return Math.min(Math.max(Math.round(num), min), max);
+}
+
+function sanitizeLocalDate(value) {
+  if (typeof value !== "string") return "";
+  const str = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return "";
+  const [y, m, d] = str.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    return "";
+  }
+  return str;
+}
+
+function sanitizeBadgeIds(rawIds) {
+  if (!Array.isArray(rawIds)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of rawIds) {
+    if (typeof raw !== "string") continue;
+    const id = raw.trim();
+    if (!ALLOWED_BADGE_IDS.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+    if (out.length >= 19) break;
+  }
+  return out;
+}
+
+function sanitizeStreakCount(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(Math.round(num), 10000));
+}
+
+function sanitizeLeaderboardData(data, hasVerifiedAuth = false) {
+  const obj = data && typeof data === "object" ? data : {};
+  const rows = Array.isArray(obj.leaderboard) ? obj.leaderboard : [];
+  const safeRows = [];
+  for (const item of rows) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    if (isOptedOutOrInactive(item)) continue;
+    const points = clampStat(item.productivityPoints, 0, 100);
+    const rawRating = typeof item.rating === "string" ? item.rating.trim() : "";
+    const rating = ALLOWED_LEADERBOARD_RATINGS.has(rawRating)
+      ? rawRating
+      : points >= 85
+        ? "Excellent"
+        : points >= 70
+          ? "Strong"
+          : points >= 50
+            ? "Developing"
+            : "Getting started";
+    safeRows.push({
+      Full_Name: sanitizePublicFullName(item.Full_Name, item),
+      Photo_URL: sanitizePhotoUrl(item.Photo_URL),
+      completedTasks: Math.max(0, Number.isFinite(Number(item.completedTasks)) ? Math.round(Number(item.completedTasks)) : 0),
+      completionPercent: clampStat(item.completionPercent, 0, 100),
+      consistencyPercent: clampStat(item.consistencyPercent, 0, 100),
+      productivityPoints: points,
+      rating,
+      currentStreak: sanitizeStreakCount(item.currentStreak),
+      longestStreak: sanitizeStreakCount(item.longestStreak),
+      prayerBadgeCount: clampStat(item.prayerBadgeCount, 0, 11),
+      totalBadges: clampStat(item.totalBadges, 0, 19),
+      isSelf: Boolean(hasVerifiedAuth && item.isSelf === true),
+      rank: safeRows.length + 1
+    });
+  }
+
+  const rawStreaks = Array.isArray(obj.streakLeaderboard) ? obj.streakLeaderboard : [];
+  const safeStreaks = [];
+  for (const item of rawStreaks) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    if (isOptedOutOrInactive(item)) continue;
+    safeStreaks.push({
+      Full_Name: sanitizePublicFullName(item.Full_Name, item),
+      Photo_URL: sanitizePhotoUrl(item.Photo_URL),
+      currentStreak: sanitizeStreakCount(item.currentStreak),
+      longestStreak: sanitizeStreakCount(item.longestStreak),
+      prayerBadgeCount: clampStat(item.prayerBadgeCount, 0, 11),
+      totalBadges: clampStat(item.totalBadges, 0, 19),
+      isSelf: Boolean(hasVerifiedAuth && item.isSelf === true),
+      rank: safeStreaks.length + 1
+    });
+  }
+
+  const rawAchievements = Array.isArray(obj.achievementLeaderboard) ? obj.achievementLeaderboard : [];
+  const safeAchievements = [];
+  for (const item of rawAchievements) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    if (isOptedOutOrInactive(item)) continue;
+    safeAchievements.push({
+      Full_Name: sanitizePublicFullName(item.Full_Name, item),
+      Photo_URL: sanitizePhotoUrl(item.Photo_URL),
+      currentStreak: sanitizeStreakCount(item.currentStreak),
+      longestStreak: sanitizeStreakCount(item.longestStreak),
+      prayerBadgeCount: clampStat(item.prayerBadgeCount, 0, 11),
+      totalBadges: clampStat(item.totalBadges, 0, 19),
+      earnedBadgeIds: sanitizeBadgeIds(item.earnedBadgeIds),
+      isSelf: Boolean(hasVerifiedAuth && item.isSelf === true),
+      rank: safeAchievements.length + 1
+    });
+  }
+
+  return {
+    leaderboard: safeRows,
+    streakLeaderboard: safeStreaks,
+    achievementLeaderboard: safeAchievements
+  };
+}
+
 function sanitizeDiaryEntry(entry) {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
     throw new ApiError(400, "Diary entry payload is required.");
@@ -373,32 +583,71 @@ function sanitizeDiaryEntry(entry) {
   return clean;
 }
 
+function sanitizeClientProfileName(rawName, verifiedAuth) {
+  if (typeof rawName !== "string") return "";
+  const cleaned = rawName.trim().replace(/\s+/g, " ").slice(0, 80).trim();
+  if (!cleaned) return "";
+  const lower = cleaned.toLowerCase();
+  if (verifiedAuth) {
+    if (verifiedAuth.email && lower === String(verifiedAuth.email).trim().toLowerCase()) return "";
+    if (verifiedAuth.uid && lower === String(verifiedAuth.uid).trim().toLowerCase()) return "";
+  }
+  if (/\S+@\S+\.\S+/.test(cleaned)) return "";
+  if (/^\+?[\d\s().-]{7,20}$/.test(cleaned)) return "";
+  return cleaned;
+}
+
 function buildUpstreamPayload(action, clientPayload, verifiedAuth) {
+  const localDate = sanitizeLocalDate(clientPayload.localDate);
   if (action === "getLeaderboard") {
     const period = String(clientPayload.period || "today").trim().toLowerCase();
     if (!ALLOWED_LEADERBOARD_PERIODS.has(period)) {
       throw new ApiError(400, "Choose a valid leaderboard period.");
     }
-    return { action, period };
+    const lbPayload = { action, period };
+    if (localDate) lbPayload.localDate = localDate;
+    if (verifiedAuth) lbPayload.verifiedAuth = verifiedAuth;
+    return lbPayload;
   }
 
   // Protected actions carry only cryptographically verified claims.
-  // Any client-supplied uid, userId, role, email, name, or proxySecret is discarded.
+  // Any client-supplied uid, userId, role, email, or proxySecret is discarded.
+  // For getProfile only, if the ID token omits name or picture, allow sanitized
+  // Google profile display fields strictly bound to the verified Firebase UID.
   const base = { action, verifiedAuth };
 
   switch (action) {
-    case "getProfile":
+    case "getProfile": {
+      const tokenName = sanitizeClientProfileName(verifiedAuth.name, verifiedAuth);
+      const tokenPicture = sanitizePhotoUrl(verifiedAuth.picture);
+      const fallbackName = sanitizeClientProfileName(clientPayload.displayName, verifiedAuth);
+      const fallbackPicture = sanitizePhotoUrl(clientPayload.photoURL);
+      return {
+        action,
+        verifiedAuth: {
+          ...verifiedAuth,
+          name: tokenName || fallbackName,
+          picture: tokenPicture || fallbackPicture
+        }
+      };
+    }
     case "getEntries":
+      return localDate ? { ...base, localDate } : base;
     case "getAdminAnalytics":
       return base;
-    case "saveEntry":
-      return { ...base, entry: sanitizeDiaryEntry(clientPayload.entry) };
+    case "saveEntry": {
+      const out = { ...base, entry: sanitizeDiaryEntry(clientPayload.entry) };
+      if (localDate) out.localDate = localDate;
+      return out;
+    }
     case "deleteEntry": {
       const entryId = String(clientPayload.entryId || "").trim();
       if (!entryId || entryId.length > 80) {
         throw new ApiError(400, "Choose a valid diary entry to delete.");
       }
-      return { ...base, entryId };
+      const out = { ...base, entryId };
+      if (localDate) out.localDate = localDate;
+      return out;
     }
     case "setLeaderboardOptIn":
       if (typeof clientPayload.enabled !== "boolean") {
@@ -559,7 +808,8 @@ export async function handleRequest(request, env = {}, options = {}) {
 
     const upstreamPayload = buildUpstreamPayload(action, payload, verifiedAuth);
     const result = await callAppsScript(endpoint, proxySecret, upstreamPayload, fetchFn);
-    return jsonResponse(200, { ok: true, data: result }, origin);
+    const safeResult = action === "getLeaderboard" ? sanitizeLeaderboardData(result, Boolean(verifiedAuth)) : result;
+    return jsonResponse(200, { ok: true, data: safeResult }, origin);
   } catch (error) {
     if (error instanceof ApiError) {
       return jsonResponse(error.status, { ok: false, error: error.message }, origin);

@@ -13,8 +13,10 @@
  *   legacy Sheet1 rows without a verified User ID are never claimed by name or
  *   email automatically.
  * - Guest saving and legacy email/password actions are disabled.
- * - Public leaderboard (getLeaderboard) returns anonymized, opted-in summaries
- *   only. Full analytics and legacy archive rows require Role === "admin".
+ * - Public leaderboard (getLeaderboard) returns only Full_Name, Photo_URL, and
+ *   approved public summary statistics for active, opted-in users. Emails,
+ *   Firebase UIDs, phone numbers, and private diary records are never exposed.
+ *   Full analytics and legacy archive rows require Role === "admin".
  * - Run setupDailyDiarySheets() manually after review to append missing headers
  *   without shifting, deleting, or rewriting existing Sheet1/Sheet2 rows.
  */
@@ -82,6 +84,29 @@ var DIARY_ENTRIES_HEADERS_ = [
 ];
 
 var DIARY_PRAYERS_ = ["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"];
+var DIARY_PRAYER_MILESTONES_ = [
+  { id: "streak-3", days: 3, title: "Getting Started" },
+  { id: "streak-7", days: 7, title: "Starter" },
+  { id: "streak-12", days: 12, title: "Dedicated" },
+  { id: "streak-22", days: 22, title: "Habit Builder" },
+  { id: "streak-30", days: 30, title: "Consistent" },
+  { id: "streak-40", days: 40, title: "Disciplined" },
+  { id: "streak-60", days: 60, title: "Strong Mind" },
+  { id: "streak-90", days: 90, title: "Unstoppable" },
+  { id: "streak-100", days: 100, title: "Champion" },
+  { id: "streak-180", days: 180, title: "Legend" },
+  { id: "streak-365", days: 365, title: "Year Master" }
+];
+var DIARY_SPECIAL_BADGE_IDS_ = [
+  "special-perfect-day",
+  "special-perfect-week",
+  "special-quran-30",
+  "special-learning-30",
+  "special-early-riser",
+  "special-comeback",
+  "special-consistency-king",
+  "special-personal-best"
+];
 var DIARY_DISABLED_ACTIONS_ = [
   "startGuestSession",
   "getGuestEntries",
@@ -132,7 +157,11 @@ function doPost(e) {
     // Note: Do NOT run setupDailyDiarySheets() automatically during user requests.
     var result;
     if (action === "getLeaderboard") {
-      result = { leaderboard: diaryLeaderboard_(request.period) };
+      var optionalAuth = null;
+      if (request.verifiedAuth && typeof request.verifiedAuth === "object") {
+        optionalAuth = diaryValidateVerifiedAuth_(request.verifiedAuth);
+      }
+      result = diaryLeaderboard_(request.period, optionalAuth, request.localDate);
       return diaryJson_({ ok: true, data: result });
     }
 
@@ -140,20 +169,39 @@ function doPost(e) {
     var verifiedAuth = diaryValidateVerifiedAuth_(request.verifiedAuth);
     var user = diaryFindOrCreateFirebaseUser_(verifiedAuth);
     diaryRequireActiveUser_(user);
+    var bookTz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    var localToday = diaryResolveLocalToday_(request.localDate, bookTz);
 
     switch (action) {
       case "getProfile":
         result = { profile: diaryPublicProfile_(user) };
         break;
-      case "getEntries":
-        result = { entries: diaryReadEntries_(user.userId) };
+      case "getEntries": {
+        var userEntries = diaryReadEntries_(user.userId);
+        result = {
+          entries: userEntries,
+          prayerStats: diaryComputePrayerStats_(userEntries, localToday)
+        };
         break;
-      case "saveEntry":
-        result = { entry: diarySaveEntry_(user, request.entry) };
+      }
+      case "saveEntry": {
+        var saved = diarySaveEntry_(user, request.entry);
+        var entriesAfterSave = diaryReadEntries_(user.userId);
+        result = {
+          entry: saved,
+          prayerStats: diaryComputePrayerStats_(entriesAfterSave, localToday)
+        };
         break;
-      case "deleteEntry":
-        result = { deleted: diaryDeleteEntry_(user.userId, request.entryId) };
+      }
+      case "deleteEntry": {
+        var deleted = diaryDeleteEntry_(user.userId, request.entryId);
+        var entriesAfterDelete = diaryReadEntries_(user.userId);
+        result = {
+          deleted: deleted,
+          prayerStats: diaryComputePrayerStats_(entriesAfterDelete, localToday)
+        };
         break;
+      }
       case "setLeaderboardOptIn":
         if (typeof request.enabled !== "boolean") {
           throw diaryHttpError_(400, "Opt-in setting must be a boolean.");
@@ -359,18 +407,23 @@ function diaryValidateVerifiedAuth_(verifiedAuth) {
   }
 
   var name = typeof verifiedAuth.name === "string" ? verifiedAuth.name.trim().replace(/\s+/g, " ") : "";
-  if (name.length > 80) name = name.slice(0, 80);
-
-  var picture = typeof verifiedAuth.picture === "string" ? verifiedAuth.picture.trim() : "";
-  if (picture && (picture.length > 1000 || !/^https:\/\//i.test(picture))) {
-    picture = "";
+  if (name.length > 80) name = name.slice(0, 80).trim();
+  if (name) {
+    var lowerName = name.toLowerCase();
+    if ((email && lowerName === email) || lowerName === uid.toLowerCase()) {
+      name = "";
+    } else if (/\S+@\S+\.\S+/.test(name) || /^\+?[\d\s().-]{7,20}$/.test(name)) {
+      name = "";
+    }
   }
+
+  var picture = diarySafePhotoUrl_(verifiedAuth.picture);
 
   return {
     uid: uid,
     email: email,
     emailVerified: verifiedAuth.emailVerified === true,
-    name: name || (email ? email.split("@")[0].slice(0, 80) : "Daily Diary User"),
+    name: name,
     picture: picture
   };
 }
@@ -490,7 +543,7 @@ function diaryPublicProfile_(user) {
     fullName: user.fullName,
     email: user.email,
     emailVerified: user.emailVerified === true,
-    photoURL: user.photoURL || "",
+    photoURL: diarySafePhotoUrl_(user.photoURL),
     registeredAt: user.registeredAt,
     leaderboardOptIn: user.leaderboardOptIn === true,
     role: user.role === "admin" ? "admin" : "user",
@@ -851,12 +904,319 @@ function diaryAnonymousAlias_(userId) {
   return "Member " + hex;
 }
 
+function diarySafePhotoUrl_(value) {
+  if (typeof value !== "string") return "";
+  var url = value.trim();
+  if (!url || url.length > 1000) return "";
+  if (!/^https:\/\/[^\s"'<>\\\/?#]+(?:[\/?#][^\s"'<>\\]*)?$/i.test(url)) return "";
+  var rest = url.slice(8);
+  var authorityEnd = rest.search(/[\/?#]/);
+  var authority = authorityEnd === -1 ? rest : rest.slice(0, authorityEnd);
+  if (!authority || authority.indexOf("@") >= 0) return "";
+  return url;
+}
+
+function diarySafePublicName_(rawName, user) {
+  var name = String(rawName || "").trim().replace(/\s+/g, " ");
+  if (!name) return "Member";
+  if (name.length > 80) name = name.slice(0, 80).trim();
+  var lower = name.toLowerCase();
+  if (user) {
+    if (user.email && lower === String(user.email).trim().toLowerCase()) return "Member";
+    if (user.firebaseUid && lower === String(user.firebaseUid).trim().toLowerCase()) return "Member";
+    if (user.userId && lower === String(user.userId).trim().toLowerCase()) return "Member";
+  }
+  if (/\S+@\S+\.\S+/.test(name)) return "Member";
+  if (/^\+?[\d\s().-]{7,20}$/.test(name)) return "Member";
+  return name;
+}
+
+function diaryIsValidYmd_(value) {
+  var str = String(value || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  var parts = str.split("-");
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var d = Number(parts[2]);
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function diaryAddDaysYmd_(ymdStr, delta) {
+  var parts = ymdStr.split("-");
+  var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  var y = dt.getUTCFullYear();
+  var m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  var d = String(dt.getUTCDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+
+function diaryDiffDaysYmd_(aStr, bStr) {
+  var a = aStr.split("-");
+  var b = bStr.split("-");
+  var utcA = Date.UTC(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+  var utcB = Date.UTC(Number(b[0]), Number(b[1]) - 1, Number(b[2]));
+  return Math.round((utcB - utcA) / 86400000);
+}
+
+function diaryDaysInMonth_(year, month1) {
+  return new Date(Date.UTC(year, month1, 0)).getUTCDate();
+}
+
 /**
- * Public leaderboard: strictly anonymized, opted-in, active users only.
- * Never returns names, emails, photos, UIDs, prayers, notes, activities, sleep,
- * screen time, or legacy unowned rows.
+ * Resolves the user's local calendar date while bounding drift to ±1 day from
+ * server date (covers UTC-12 to UTC+14 without letting clients spoof future dates).
  */
-function diaryLeaderboard_(period) {
+function diaryResolveLocalToday_(rawLocalDate, timezone) {
+  var serverToday = Utilities.formatDate(new Date(), timezone || "UTC", "yyyy-MM-dd");
+  var candidate = String(rawLocalDate || "").trim();
+  if (!diaryIsValidYmd_(candidate)) return serverToday;
+  var delta = diaryDiffDaysYmd_(serverToday, candidate);
+  if (Math.abs(delta) <= 1) return candidate;
+  return serverToday;
+}
+
+function diaryTaskCompleted_(tasks, taskId) {
+  if (!Array.isArray(tasks)) return false;
+  for (var i = 0; i < tasks.length; i++) {
+    var t = tasks[i];
+    if (t && String(t.id || "").toLowerCase() === taskId && t.completed === true) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Authoritative prayer-based streak & achievement calculation from saved entries.
+ * - Qualifying day: all 5 obligatory prayers (Fajr, Zuhr, Asr, Maghrib, Isha)
+ *   are completed on time ("Jamaat" or "Alone").
+ * - "Qaza" is tracked separately and NEVER qualifies for the on-time prayer streak.
+ * - Missed ("Not prayed") or empty/unselected prayer breaks the streak.
+ * - Deduplicates by calendar date (latest updatedAt/createdAt wins).
+ * - Ignores invalid calendar dates and future dates (> todayStr).
+ * - Earned badges are awarded once and never revoked after a streak break.
+ */
+function diaryComputePrayerStats_(entries, todayStr) {
+  var safeToday = diaryIsValidYmd_(todayStr)
+    ? todayStr
+    : Utilities.formatDate(new Date(), SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), "yyyy-MM-dd");
+
+  var byDate = {};
+  (Array.isArray(entries) ? entries : []).forEach(function (entry) {
+    if (!entry || typeof entry !== "object") return;
+    var dateKey = diaryDateValue_(entry.date !== undefined ? entry.date : entry.Date);
+    if (!diaryIsValidYmd_(dateKey) || dateKey > safeToday) return;
+    var stamp = String(entry.updatedAt || entry.createdAt || "");
+    var prev = byDate[dateKey];
+    if (!prev || stamp >= prev.stamp) {
+      byDate[dateKey] = { entry: entry, stamp: stamp };
+    }
+  });
+
+  var sortedDates = Object.keys(byDate).sort();
+  var qualifyingDates = [];
+  var quranDates = [];
+  var lectureDates = [];
+  var fajrDates = [];
+  var monthCounts = {};
+  var qazaPrayersCount = 0;
+  var qazaDaysCount = 0;
+  var onTimePrayersCount = 0;
+  var jamaatCount = 0;
+  var aloneCount = 0;
+  var missedPrayersCount = 0;
+
+  sortedDates.forEach(function (dateKey) {
+    var entry = byDate[dateKey].entry;
+    var prayers = Array.isArray(entry.prayers) ? entry.prayers : [];
+    var dayOnTime = 0;
+    var dayHasQaza = false;
+
+    for (var i = 0; i < DIARY_PRAYERS_.length; i++) {
+      var slot = prayers[i];
+      var rawStatus = slot && typeof slot === "object"
+        ? (slot.status !== undefined ? slot.status : slot.s)
+        : slot;
+      var status = diaryNormalizePrayerStatus_(rawStatus, true);
+      if (status === "Jamaat") {
+        dayOnTime++;
+        onTimePrayersCount++;
+        jamaatCount++;
+        if (i === 0) fajrDates.push(dateKey);
+      } else if (status === "Alone") {
+        dayOnTime++;
+        onTimePrayersCount++;
+        aloneCount++;
+        if (i === 0) fajrDates.push(dateKey);
+      } else if (status === "Qaza") {
+        qazaPrayersCount++;
+        dayHasQaza = true;
+      } else {
+        missedPrayersCount++;
+      }
+    }
+
+    if (dayHasQaza) qazaDaysCount++;
+    if (dayOnTime === DIARY_PRAYERS_.length) {
+      qualifyingDates.push(dateKey);
+      var ym = dateKey.slice(0, 7);
+      monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+    }
+
+    if (diaryTaskCompleted_(entry.tasks, "quran")) quranDates.push(dateKey);
+    if (diaryTaskCompleted_(entry.tasks, "lecture")) lectureDates.push(dateKey);
+  });
+
+  // Build consecutive qualifying-day runs.
+  var runs = [];
+  qualifyingDates.forEach(function (dateKey) {
+    var last = runs.length ? runs[runs.length - 1] : null;
+    if (last && diaryDiffDaysYmd_(last.end, dateKey) === 1) {
+      last.end = dateKey;
+      last.dates.push(dateKey);
+      last.length = last.dates.length;
+    } else {
+      runs.push({ start: dateKey, end: dateKey, dates: [dateKey], length: 1 });
+    }
+  });
+
+  var longestStreak = 0;
+  var comebackDate = "";
+  var personalBestDate = "";
+  var prevBest = 0;
+  var milestoneDates = {};
+
+  runs.forEach(function (run, runIndex) {
+    if (run.length > longestStreak) longestStreak = run.length;
+    DIARY_PRAYER_MILESTONES_.forEach(function (m) {
+      if (!milestoneDates[m.id] && run.length >= m.days) {
+        milestoneDates[m.id] = run.dates[m.days - 1];
+      }
+    });
+    if (runIndex > 0 && run.length >= 7 && !comebackDate) {
+      comebackDate = run.dates[6];
+    }
+    if (runIndex > 0 && prevBest >= 1 && run.length > prevBest && !personalBestDate) {
+      personalBestDate = run.dates[prevBest];
+    }
+    if (run.length > prevBest) prevBest = run.length;
+  });
+
+  var currentStreak = 0;
+  var yesterdayStr = diaryAddDaysYmd_(safeToday, -1);
+  if (runs.length) {
+    var lastRun = runs[runs.length - 1];
+    if (lastRun.end === safeToday || lastRun.end === yesterdayStr) {
+      currentStreak = lastRun.length;
+    }
+  }
+
+  var curYm = safeToday.slice(0, 7);
+  var curElapsed = Math.max(1, Number(safeToday.slice(8, 10)));
+  var curMonthQual = monthCounts[curYm] || 0;
+  var monthConsistency = Math.min(100, Math.round((curMonthQual / curElapsed) * 100));
+
+  var consistencyKingDate = "";
+  var bestMonthPct = monthConsistency;
+  Object.keys(monthCounts).sort().forEach(function (ym) {
+    var parts = ym.split("-");
+    var dim = diaryDaysInMonth_(Number(parts[0]), Number(parts[1]));
+    var count = monthCounts[ym] || 0;
+    var isCurrent = ym === curYm;
+    var denom = isCurrent ? curElapsed : dim;
+    var pct = Math.round((count / denom) * 100);
+    if (pct > bestMonthPct) bestMonthPct = pct;
+    var meetsMinDays = isCurrent ? (curElapsed >= 10) : true;
+    if (!consistencyKingDate && meetsMinDays && count / denom >= 0.9) {
+      consistencyKingDate = isCurrent ? safeToday : (ym + "-" + String(dim).padStart(2, "0"));
+    }
+  });
+
+  var nextMilestone = null;
+  for (var mIdx = 0; mIdx < DIARY_PRAYER_MILESTONES_.length; mIdx++) {
+    if (DIARY_PRAYER_MILESTONES_[mIdx].days > currentStreak) {
+      nextMilestone = DIARY_PRAYER_MILESTONES_[mIdx];
+      break;
+    }
+  }
+  var nextProgressPct = nextMilestone
+    ? Math.min(100, Math.round((currentStreak / nextMilestone.days) * 100))
+    : 100;
+
+  var earnedPrayerBadges = [];
+  var earnedBadgeIds = [];
+  DIARY_PRAYER_MILESTONES_.forEach(function (m) {
+    if (longestStreak >= m.days && milestoneDates[m.id]) {
+      earnedPrayerBadges.push({
+        id: m.id,
+        days: m.days,
+        title: m.title,
+        earnedDate: milestoneDates[m.id]
+      });
+      earnedBadgeIds.push(m.id);
+    }
+  });
+
+  var specialEarnedDates = {
+    "special-perfect-day": qualifyingDates.length >= 1 ? qualifyingDates[0] : "",
+    "special-perfect-week": longestStreak >= 7 ? (milestoneDates["streak-7"] || "") : "",
+    "special-quran-30": quranDates.length >= 30 ? quranDates[29] : "",
+    "special-learning-30": lectureDates.length >= 30 ? lectureDates[29] : "",
+    "special-early-riser": fajrDates.length >= 14 ? fajrDates[13] : "",
+    "special-comeback": comebackDate,
+    "special-consistency-king": consistencyKingDate,
+    "special-personal-best": personalBestDate
+  };
+
+  var earnedSpecialCount = 0;
+  DIARY_SPECIAL_BADGE_IDS_.forEach(function (badgeId) {
+    if (specialEarnedDates[badgeId]) {
+      earnedSpecialCount++;
+      earnedBadgeIds.push(badgeId);
+    }
+  });
+
+  return {
+    todayStr: safeToday,
+    currentStreak: currentStreak,
+    longestStreak: longestStreak,
+    totalQualifyingDays: qualifyingDates.length,
+    monthQualifyingDays: curMonthQual,
+    monthElapsedDays: curElapsed,
+    monthConsistency: monthConsistency,
+    bestMonthPct: bestMonthPct,
+    qazaPrayersCount: qazaPrayersCount,
+    qazaDaysCount: qazaDaysCount,
+    onTimePrayersCount: onTimePrayersCount,
+    jamaatCount: jamaatCount,
+    aloneCount: aloneCount,
+    missedPrayersCount: missedPrayersCount,
+    quranDays: quranDates.length,
+    lectureDays: lectureDates.length,
+    fajrDays: fajrDates.length,
+    nextMilestone: nextMilestone,
+    nextProgressPct: nextProgressPct,
+    milestoneDates: milestoneDates,
+    specialEarnedDates: specialEarnedDates,
+    earnedPrayerBadges: earnedPrayerBadges,
+    earnedBadgeIds: earnedBadgeIds,
+    prayerBadgeCount: earnedPrayerBadges.length,
+    totalBadges: earnedPrayerBadges.length + earnedSpecialCount,
+    lastQualifyingDate: qualifyingDates.length ? qualifyingDates[qualifyingDates.length - 1] : ""
+  };
+}
+
+/**
+ * Public leaderboard: strictly active, opted-in users only.
+ * Returns only Full_Name, Photo_URL, and approved public summary statistics
+ * (including server-calculated prayer streaks and badge counts).
+ * Never returns emails, Firebase UIDs, internal user IDs, phone numbers,
+ * individual prayers, Qaza details, notes, activities, sleep, screen time,
+ * or legacy unowned rows.
+ */
+function diaryLeaderboard_(period, verifiedAuth, rawLocalDate) {
   var allowed = ["today", "week", "month", "overall"];
   var safePeriod = String(period || "today").trim().toLowerCase();
   if (allowed.indexOf(safePeriod) < 0) {
@@ -868,23 +1228,32 @@ function diaryLeaderboard_(period) {
   var entriesSheet = diaryEntriesSheet_();
   var usersLastRow = usersSheet.getLastRow();
   var entriesLastRow = entriesSheet.getLastRow();
-  if (usersLastRow < 2 || entriesLastRow < 2) return [];
+  if (usersLastRow < 2 || entriesLastRow < 2) {
+    return { leaderboard: [], streakLeaderboard: [], achievementLeaderboard: [] };
+  }
 
   var userMeta = diaryReadUserHeaders_(usersSheet);
   var userRowsRaw = usersSheet.getRange(2, 1, usersLastRow - 1, userMeta.headers.length).getValues();
   var entryHeaders = entriesSheet.getRange(1, 1, 1, entriesSheet.getLastColumn()).getDisplayValues()[0];
   var entryColumns = diaryColumnMap_(entryHeaders);
-  if (entryColumns[diaryKey_("User ID")] === undefined) return [];
-  var entries = entriesSheet.getRange(2, 1, entriesLastRow - 1, entryHeaders.length).getValues();
+  if (entryColumns[diaryKey_("User ID")] === undefined) {
+    return { leaderboard: [], streakLeaderboard: [], achievementLeaderboard: [] };
+  }
+  var entryRowsRaw = entriesSheet.getRange(2, 1, entriesLastRow - 1, entryHeaders.length).getValues();
 
   var timezone = book.getSpreadsheetTimeZone();
-  var today = new Date();
-  var start = new Date(today);
-  if (safePeriod === "today") start.setHours(0, 0, 0, 0);
-  else if (safePeriod === "week") start.setDate(start.getDate() - 6);
-  else if (safePeriod === "month") start.setDate(start.getDate() - 29);
-  var startDate = safePeriod === "overall" ? "0000-01-01" : Utilities.formatDate(start, timezone, "yyyy-MM-dd");
-  var endDate = Utilities.formatDate(today, timezone, "yyyy-MM-dd");
+  var endDate = diaryResolveLocalToday_(rawLocalDate, timezone);
+  var endParts = endDate.split("-");
+  var today = new Date(Date.UTC(Number(endParts[0]), Number(endParts[1]) - 1, Number(endParts[2])));
+  var startDate = safePeriod === "overall"
+    ? "0000-01-01"
+    : safePeriod === "today"
+      ? endDate
+      : safePeriod === "week"
+        ? diaryAddDaysYmd_(endDate, -6)
+        : diaryAddDaysYmd_(endDate, -29);
+
+  var viewerUid = verifiedAuth && verifiedAuth.uid ? String(verifiedAuth.uid).trim() : "";
 
   var optedInUsers = userRowsRaw.map(function (row, idx) {
     return diaryUserFromRow_(idx + 2, row, userMeta.columns);
@@ -894,28 +1263,71 @@ function diaryLeaderboard_(period) {
       u.leaderboardOptIn === true;
   });
 
-  var results = optedInUsers.map(function (u) {
-    var selected = entries.filter(function (row) {
-      var ownerId = String(diaryCell_(row, entryColumns, ["User ID", "User_ID"]) || "").trim();
-      if (!ownerId || ownerId !== u.userId) return false;
-      var date = diaryDateValue_(diaryCell_(row, entryColumns, ["Date"]));
+  // Group saved entries once by internal User ID for O(N) performance.
+  var entriesByUser = {};
+  entryRowsRaw.forEach(function (row) {
+    var ownerId = String(diaryCell_(row, entryColumns, ["User ID", "User_ID"]) || "").trim();
+    if (!ownerId) return;
+    if (!entriesByUser[ownerId]) entriesByUser[ownerId] = [];
+    entriesByUser[ownerId].push(diaryEntryFromRow_(row, entryColumns));
+  });
+
+  var results = [];
+  var streakResults = [];
+  var achievementResults = [];
+
+  optedInUsers.forEach(function (u) {
+    var userEntries = entriesByUser[u.userId] || [];
+    if (!userEntries.length) return;
+
+    var fullName = diarySafePublicName_(u.fullName, u);
+    var photoUrl = diarySafePhotoUrl_(u.photoURL);
+    var isSelf = Boolean(viewerUid && u.firebaseUid && String(u.firebaseUid).trim() === viewerUid);
+
+    // Server-calculated prayer streaks & earned badge counts from all saved records.
+    var prayerStats = diaryComputePrayerStats_(userEntries, endDate);
+
+    streakResults.push({
+      Full_Name: fullName,
+      Photo_URL: photoUrl,
+      currentStreak: prayerStats.currentStreak,
+      longestStreak: prayerStats.longestStreak,
+      prayerBadgeCount: prayerStats.prayerBadgeCount,
+      totalBadges: prayerStats.totalBadges,
+      isSelf: isSelf
+    });
+
+    achievementResults.push({
+      Full_Name: fullName,
+      Photo_URL: photoUrl,
+      currentStreak: prayerStats.currentStreak,
+      longestStreak: prayerStats.longestStreak,
+      prayerBadgeCount: prayerStats.prayerBadgeCount,
+      totalBadges: prayerStats.totalBadges,
+      earnedBadgeIds: prayerStats.earnedBadgeIds,
+      isSelf: isSelf
+    });
+
+    // Period-filtered task rankings (preserved intact).
+    var selected = userEntries.filter(function (entry) {
+      var date = diaryDateValue_(entry.date);
       return date >= startDate && date <= endDate;
     });
-    if (!selected.length) return null;
+    if (!selected.length) return;
 
     var completed = 0;
     var total = 0;
     var activeDates = {};
-    selected.forEach(function (row) {
-      activeDates[diaryDateValue_(diaryCell_(row, entryColumns, ["Date"]))] = true;
-      var tasks = diaryJsonArray_(diaryCell_(row, entryColumns, ["Task Completion"]), []);
+    selected.forEach(function (entry) {
+      activeDates[diaryDateValue_(entry.date)] = true;
+      var tasks = Array.isArray(entry.tasks) ? entry.tasks : [];
       tasks.forEach(function (task) {
         total++;
         if (task && task.completed === true) completed++;
       });
     });
 
-    if (!total) return null;
+    if (!total) return;
     var completion = completed / total;
     var days = Object.keys(activeDates).length;
     var regTime = new Date(u.registeredAt).getTime();
@@ -924,26 +1336,57 @@ function diaryLeaderboard_(period) {
     var consistency = Math.min(days / available, 1);
     var points = Math.round((completion * 0.75 + consistency * 0.25) * 100);
 
-    return {
-      alias: diaryAnonymousAlias_(u.userId),
+    results.push({
+      Full_Name: fullName,
+      Photo_URL: photoUrl,
       completedTasks: completed,
       completionPercent: Math.round(completion * 100),
       consistencyPercent: Math.round(consistency * 100),
       productivityPoints: points,
-      rating: points >= 85 ? "Excellent" : points >= 70 ? "Strong" : points >= 50 ? "Developing" : "Getting started"
-    };
-  }).filter(Boolean);
+      rating: points >= 85 ? "Excellent" : points >= 70 ? "Strong" : points >= 50 ? "Developing" : "Getting started",
+      currentStreak: prayerStats.currentStreak,
+      longestStreak: prayerStats.longestStreak,
+      prayerBadgeCount: prayerStats.prayerBadgeCount,
+      totalBadges: prayerStats.totalBadges,
+      isSelf: isSelf
+    });
+  });
 
   results.sort(function (a, b) {
     return b.productivityPoints - a.productivityPoints ||
       b.completionPercent - a.completionPercent ||
-      a.alias.localeCompare(b.alias);
+      a.Full_Name.localeCompare(b.Full_Name);
   });
 
-  return results.slice(0, 100).map(function (item, index) {
-    item.rank = index + 1;
-    return item;
+  streakResults.sort(function (a, b) {
+    return b.currentStreak - a.currentStreak ||
+      b.longestStreak - a.longestStreak ||
+      b.prayerBadgeCount - a.prayerBadgeCount ||
+      a.Full_Name.localeCompare(b.Full_Name);
   });
+
+  achievementResults.sort(function (a, b) {
+    return b.prayerBadgeCount - a.prayerBadgeCount ||
+      b.totalBadges - a.totalBadges ||
+      b.longestStreak - a.longestStreak ||
+      b.currentStreak - a.currentStreak ||
+      a.Full_Name.localeCompare(b.Full_Name);
+  });
+
+  return {
+    leaderboard: results.slice(0, 100).map(function (item, index) {
+      item.rank = index + 1;
+      return item;
+    }),
+    streakLeaderboard: streakResults.slice(0, 100).map(function (item, index) {
+      item.rank = index + 1;
+      return item;
+    }),
+    achievementLeaderboard: achievementResults.slice(0, 100).map(function (item, index) {
+      item.rank = index + 1;
+      return item;
+    })
+  };
 }
 
 /**

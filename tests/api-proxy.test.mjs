@@ -340,3 +340,89 @@ test("handles missing proxy secret, invalid upstream JSON, and upstream 403 erro
   );
   assert.equal(adminRes.status, 403);
 });
+
+test("Netlify proxy sanitizes getLeaderboard response to allow-listed public fields only", async () => {
+  resetJwksCache();
+  const mock = createMockFetch({
+    upstreamHandler: () => new Response(JSON.stringify({
+      ok: true,
+      data: {
+        leaderboard: [
+          {
+            Full_Name: "Sara Ali",
+            Photo_URL: "https://lh3.googleusercontent.com/sara.png",
+            completedTasks: 6,
+            completionPercent: 90,
+            consistencyPercent: 80,
+            productivityPoints: 88,
+            rating: "Excellent",
+            rank: 1,
+            email: "sara@example.com",
+            uid: "fb-sara",
+            phone: "9876543210",
+            notes: "Secret"
+          },
+          {
+            Full_Name: "Private Member",
+            Photo_URL: "https://lh3.googleusercontent.com/priv.png",
+            leaderboardOptIn: false,
+            productivityPoints: 99,
+            rank: 2
+          }
+        ]
+      }
+    }), { status: 200 })
+  });
+
+  const res = await handler(
+    postRequest({ action: "getLeaderboard", period: "today" }),
+    TEST_ENV,
+    { fetchFn: mock.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.data.leaderboard, [{
+    Full_Name: "Sara Ali",
+    Photo_URL: "https://lh3.googleusercontent.com/sara.png",
+    completedTasks: 6,
+    completionPercent: 90,
+    consistencyPercent: 80,
+    productivityPoints: 88,
+    rating: "Excellent",
+    currentStreak: 0,
+    longestStreak: 0,
+    prayerBadgeCount: 0,
+    totalBadges: 0,
+    isSelf: false,
+    rank: 1
+  }]);
+});
+
+test("Netlify proxy getProfile prefers verified token claims and safely fills missing Google profile fields", async () => {
+  resetJwksCache();
+  const mock = createMockFetch();
+  const sparseToken = signJwt(validClaims({ name: undefined, picture: undefined }));
+
+  const res = await handler(
+    postRequest(
+      {
+        action: "getProfile",
+        displayName: "Zainab Malik",
+        photoURL: "https://lh3.googleusercontent.com/a/zainab=s96-c",
+        uid: "spoof-uid",
+        email: "spoof@example.com"
+      },
+      { token: `Bearer ${sparseToken}` }
+    ),
+    TEST_ENV,
+    { fetchFn: mock.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(mock.getUpstreamCalls()[0].body.verifiedAuth, {
+    uid: "firebase-uid-user-1",
+    email: "member@example.com",
+    emailVerified: true,
+    name: "Zainab Malik",
+    picture: "https://lh3.googleusercontent.com/a/zainab=s96-c"
+  });
+});

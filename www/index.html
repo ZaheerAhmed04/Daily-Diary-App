@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Diary — Plan, Reflect, Improve</title>
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e2a2f;--paper:#eef4f1;--ink:#12312f;--mut:#5d7873;--ok:#1f8a63;--warn:#c27a14;--bad:#b24a3b;--gold:#b8892b;--line:#cfe0da}
@@ -104,20 +108,20 @@ details summary{color:#f1e7cc;font-size:15px;cursor:pointer;margin:10px 0}
 /* Premium emerald and gold treatment for the existing diary screens. */
 :root{--bg:#031d1c;--paper:rgba(5,49,43,.94);--ink:#f5f1df;--mut:#c2d0bd;--ok:#d7a83c;--warn:#e6bd57;--bad:#c8785c;--gold:#e2b64b;--line:rgba(212,183,91,.4)}
 body{min-height:100vh;padding:18px;background:radial-gradient(ellipse at 50% -20%,#1d5a50 0,transparent 52%),linear-gradient(155deg,#062b29,#021514 70%,#071d1d);font-family:"DM Sans",Arial,sans-serif;color:var(--ink);line-height:1.55;overflow-x:hidden}
-html{overflow-x:hidden}
+html{overflow-x:hidden;scroll-padding-top:calc(96px + env(safe-area-inset-top,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:calc(20px + env(safe-area-inset-top,0px));z-index:19;pointer-events:none;background:var(--bg)}
 body.nav-open{overflow:hidden}
-.app{width:100%;max-width:820px;margin:0 auto}.app.stats-active{max-width:1220px}
-.brand-header{position:sticky;top:10px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 18px;padding:10px 14px;border:1px solid #d9bc5b55;border-radius:18px;background:rgba(5,42,37,.9);box-shadow:0 10px 28px rgba(0,0,0,.32);backdrop-filter:blur(14px);color:#f4d77c;text-align:left}
-.header-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
-.hamburger-button{display:grid;width:40px;height:40px;min-height:36px;margin:0;padding:0;flex:none;place-items:center;border:1px solid #d8b64d66;border-radius:12px;background:#071a18aa;color:#f2ce67;cursor:pointer;line-height:1}
-.hamburger-button:hover{border-color:#f1d36eaa;background:#0a2623cc}
-.hamburger-button svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.brand-identity{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
-.brand-mark{font-size:32px;line-height:1;flex:none;filter:drop-shadow(0 4px 12px #e1b74b44)}
+.app{width:100%;max-width:820px;margin:0 auto;padding-top:calc(84px + env(safe-area-inset-top,0px))}.app.stats-active{max-width:1220px}
+.brand-header{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:calc(100% - 36px);max-width:820px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px 14px;min-height:60px;border:1px solid #d9bc5b55;border-radius:18px;background:rgba(5,42,37,.9);box-shadow:0 10px 28px rgba(0,0,0,.32);backdrop-filter:blur(14px);color:#f4d77c;text-align:left}
+body.stats-page .brand-header{max-width:1220px}
+.header-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.hamburger-button{display:grid;width:34px;height:34px;min-height:34px;margin:0;padding:0;flex:none;place-items:center;border:0;border-radius:0;background:transparent;box-shadow:none;color:#f2ce67;cursor:pointer;line-height:1;transition:opacity .16s ease}
+.hamburger-button:hover{border:0;background:transparent;box-shadow:none;opacity:.78;transform:none;filter:none}
+.hamburger-button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .brand-copy{min-width:0}
 .brand-header h1{margin:0;color:#f2d47b;font:700 clamp(20px,3.2vw,28px)/1.12 "Playfair Display",Georgia,serif;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-header p{margin:2px 0 0;color:#d6e0d4;font-size:11.5px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-header p span{color:#e6bd57}
-.header-actions{position:static;transform:none;z-index:22;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.header-actions{position:relative;transform:none;z-index:22;display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .nav-drawer-backdrop{position:fixed;inset:0;z-index:40;background:rgba(2,18,17,.58);opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(2px)}
 .nav-drawer-backdrop.open{opacity:1;pointer-events:auto}
 .nav-drawer{position:fixed;inset:0 auto 0 0;z-index:45;display:flex;flex-direction:column;width:min(84vw,292px);max-width:100vw;padding:18px 14px 16px;border-right:1px solid #d9bc5b66;background:linear-gradient(165deg,#073b33 0%,#031f1d 100%);color:#f4f1df;box-shadow:16px 0 42px rgba(0,0,0,.45);transform:translateX(-100%);visibility:hidden;transition:transform .22s cubic-bezier(.22,1,.36,1),visibility .22s ease;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -142,6 +146,127 @@ body.nav-open{overflow:hidden}
 .nav-item.tab-active .nav-badge{background:rgba(16,34,26,.16);border-color:rgba(16,34,26,.35);color:#10221a}
 .nav-drawer-foot{margin-top:10px;padding:10px 8px 2px;border-top:1px solid #8baa8b33;color:#a9b9aa;font-size:11.5px;display:flex;align-items:center;justify-content:space-between}
 .nav-appearance-section{margin-top:14px;padding:12px 2px 4px;border-top:1px solid #8baa8b44}
+.nav-tools-section{margin-top:12px;padding:12px 2px 2px;border-top:1px solid #8baa8b44}
+.nav-tool-button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin:0;padding:10px 14px;border:1px solid transparent;border-radius:13px;background:transparent;color:#e6eadc;font:600 14.5px/1.2 "DM Sans",Arial,sans-serif;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.nav-tool-button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.nav-tool-button:hover{background:rgba(217,188,91,.12);border-color:rgba(217,188,91,.3);color:#fff7d6;transform:none;filter:none}
+.nav-tool-button.tab-active,.nav-tool-button.s{background:linear-gradient(135deg,#f3d76e,#d89a25)!important;color:#10221a!important;border:1px solid #ffe99a!important;box-shadow:0 6px 18px rgba(229,182,61,.25)}
+.nav-tool-badge{margin-left:auto;padding:2px 7px;border-radius:999px;background:#3a2f12;border:1px solid #d8b64d88;color:#f3d777;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.nav-tool-button.tab-active .nav-tool-badge{background:rgba(16,34,26,.16);border-color:rgba(16,34,26,.35);color:#10221a}
+body.cream-theme .nav-tools-section{border-color:#e1e8e2}
+body.cream-theme .nav-tool-button{color:#27443a}
+body.cream-theme .nav-tool-button:hover{background:#fdf4dc;border-color:#d8b64d;color:#805d12}
+body.cream-theme .nav-tool-button.tab-active,body.cream-theme .nav-tool-button.s{background:linear-gradient(135deg,#efd475,#d8a83e)!important;color:#17352e!important;border-color:#c49a38!important;box-shadow:0 4px 14px rgba(196,154,56,.26)}
+body.cream-theme .nav-tool-badge{background:#fdf4dc;border-color:#e5cf8e;color:#805d12}
+body:not(.cream-theme) .nav-tools-section{border-color:#55565a}
+body:not(.cream-theme) .nav-tool-button{background:transparent;color:#ffffff;border-color:transparent}
+body:not(.cream-theme) .nav-tool-button svg{stroke:#d1d5db}
+body:not(.cream-theme) .nav-tool-button:hover{background:#3c4043;border-color:#55565a;color:#ffffff}
+body:not(.cream-theme) .nav-tool-button:hover svg{stroke:#ffffff}
+body:not(.cream-theme) .nav-tool-button.tab-active,body:not(.cream-theme) .nav-tool-button.s{background:#ffffff!important;color:#202124!important;border-color:#ffffff!important;box-shadow:none}
+body:not(.cream-theme) .nav-tool-button.tab-active svg{stroke:#202124}
+body:not(.cream-theme) .nav-tool-badge{background:#202124;border-color:#55565a;color:#d1d5db}
+body:not(.cream-theme) .nav-tool-button.tab-active .nav-tool-badge{background:#202124;border-color:#202124;color:#ffffff}
+/* Math Alarm UI (light/cream + monochrome dark theme) */
+.ma-header{align-items:center;gap:12px}
+.ma-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ma-format-btn,.ma-add-btn,.ma-back-btn,.ma-test-now-btn{width:auto!important;margin:0!important;padding:9px 14px!important;font-size:13.5px!important;border-radius:10px!important}
+.ma-status-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.ma-status-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #d9c37c;background:#fff8e1;color:#7a5410}
+.ma-status-pill.is-ready{border-color:#7bc4a4;background:#e3f5ed;color:#0e5f3f}
+.ma-hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.ma-clock-card,.ma-next-card,.ma-alarm-card,.ma-empty-card,.ma-notice-card,.ma-perm-card,.ma-picker-box{border:1px solid #d9e1da;border-radius:16px;background:#fff;color:#18362c;padding:16px;box-shadow:0 4px 16px rgba(31,56,42,.05)}
+.ma-clock-card small,.ma-next-card small,.ma-alarm-sub,.ma-alarm-next,.ma-picker-box small,.ma-inline-switch small{display:block;font-size:12px;color:#526b61}
+.ma-clock-card strong{display:block;margin:4px 0 2px;font:700 clamp(28px,4vw,38px)/1.1 "DM Sans",Arial,sans-serif;color:#12443a;font-variant-numeric:tabular-nums}
+.ma-clock-card span,.ma-next-card span{display:block;font-size:13px;color:#526b61}
+.ma-next-card strong{display:block;margin:4px 0 2px;font:700 clamp(20px,3vw,26px)/1.2 "DM Sans",Arial,sans-serif;color:#12443a;font-variant-numeric:tabular-nums}
+.ma-notice-card,.ma-perm-card{margin-bottom:14px;background:#f7faf8}
+.ma-notice-card p,.ma-perm-card p{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#496258}
+.ma-perm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ma-empty-card{text-align:center;padding:34px 20px}
+.ma-empty-card svg{width:46px;height:46px;margin:0 auto 10px;display:block;fill:none;stroke:#526b61;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ma-empty-card h3{margin:0 0 6px;color:#12443a}
+.ma-empty-card p{margin:0 0 14px;color:#526b61;font-size:13.5px}
+.ma-empty-card button{width:auto;min-width:190px;margin:0 auto}
+.ma-alarm-list{display:grid;gap:12px}
+.ma-alarm-card.is-off{opacity:.72}
+.ma-alarm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ma-alarm-time-wrap{min-width:0}
+.ma-alarm-time{font:700 28px/1.1 "DM Sans",Arial,sans-serif;color:#12443a;font-variant-numeric:tabular-nums}
+.ma-alarm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.ma-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid #cbd8ce;background:#f4f7f5;color:#344f44}
+.ma-alarm-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ma-btn-ghost,.ma-btn-danger{width:auto!important;margin:0!important;padding:7px 12px!important;font-size:12.5px!important;font-weight:600!important;border-radius:9px!important;cursor:pointer}
+.ma-btn-ghost{background:#f4f7f5;color:#174239;border:1px solid #cbd8ce}
+.ma-btn-ghost:hover{background:#e7efe9}
+.ma-btn-danger{background:#fff4f1;color:#a03a2d;border:1px solid #ebc4b8}
+.ma-btn-danger:hover{background:#fde9e3}
+.ma-switch{position:relative;display:inline-flex;align-items:center;flex:none;cursor:pointer}
+.ma-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.ma-switch-track{position:relative;display:block;width:48px;height:27px;border-radius:999px;background:#cbd5cf;border:1px solid #aebbb4;transition:background .18s ease,border-color .18s ease}
+.ma-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s ease}
+.ma-switch input:checked+.ma-switch-track{background:#176d58;border-color:#176d58}
+.ma-switch input:checked+.ma-switch-track::after{transform:translateX(21px)}
+.ma-editor-panel{display:grid;gap:16px}
+.ma-field-group label.f{margin-bottom:6px;display:block}
+.ma-time-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ma-time-picker input[type=number]{width:82px;text-align:center;font:700 28px/1.1 "DM Sans",Arial,sans-serif;padding:10px 8px;font-variant-numeric:tabular-nums}
+.ma-time-colon{font:700 28px/1 "DM Sans",Arial,sans-serif;color:#12443a}
+.ma-24h-tag{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid #cbd8ce;color:#526b61}
+.ma-ampm-toggle{display:inline-flex;border:1px solid #cbd8ce;border-radius:10px;overflow:hidden}
+.ma-ampm-toggle button{width:auto;margin:0;padding:10px 14px;border:0;border-radius:0;background:#f4f7f5;color:#344f44;font:700 13px/1 "DM Sans",Arial,sans-serif}
+.ma-ampm-toggle button.active{background:linear-gradient(135deg,#efd475,#d8a83e);color:#17352e}
+.ma-pill-row{display:flex;flex-wrap:wrap;gap:7px}
+.ma-pill{width:auto!important;margin:0!important;padding:7px 13px!important;border-radius:999px!important;border:1px solid #cbd8ce!important;background:#f4f7f5!important;color:#344f44!important;font:600 12.5px/1.2 "DM Sans",Arial,sans-serif!important}
+.ma-pill.active{background:linear-gradient(135deg,#efd475,#d8a83e)!important;color:#17352e!important;border-color:#c49a38!important}
+.ma-days-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:9px}
+.ma-day-btn{width:100%!important;margin:0!important;padding:9px 0!important;border-radius:10px!important;border:1px solid #cbd8ce!important;background:#f4f7f5!important;color:#344f44!important;font:700 12px/1 "DM Sans",Arial,sans-serif!important}
+.ma-day-btn.active{background:#176d58!important;border-color:#176d58!important;color:#fff!important}
+.ma-tone-list{display:grid;gap:7px;margin-top:10px}
+.ma-tone-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #d9e1da;border-radius:12px;background:#f7faf8}
+.ma-tone-row.selected{border-color:#c49a38;background:#fffaf0}
+.ma-tone-select{display:flex;align-items:center;gap:9px;flex:1;width:auto!important;margin:0!important;padding:4px!important;border:0!important;background:transparent!important;color:#18362c!important;font:600 13.5px/1.2 "DM Sans",Arial,sans-serif!important;text-align:left}
+.ma-radio{width:16px;height:16px;border-radius:50%;border:2px solid #8fa399;flex:none}
+.ma-tone-row.selected .ma-radio{border-color:#c49a38;background:radial-gradient(#c49a38 0 42%,transparent 48%)}
+.ma-picker-box{margin-top:10px;background:#f7faf8;box-shadow:none}
+.ma-picker-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ma-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
+.ma-two-col select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid #cbd8ce;background:#fff;color:#18362c;font:600 14px "DM Sans",Arial,sans-serif}
+.ma-inline-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #d9e1da;border-radius:12px;background:#f7faf8}
+.ma-editor-footer{display:flex;justify-content:flex-end;gap:10px;padding-top:6px;border-top:1px solid #e1e8e2}
+.ma-editor-footer button{width:auto;min-width:128px;margin:0}
+.ma-ring-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(12,14,16,.92);backdrop-filter:blur(8px)}
+.ma-ring-overlay[hidden]{display:none!important}
+.ma-ring-card{width:min(94vw,420px);padding:24px 20px;border-radius:20px;border:1px solid #55565a;background:#303134;color:#ffffff;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.55)}
+.ma-ring-badge{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid #55565a;background:#292a2d;color:#d1d5db;font:700 11px/1 "DM Sans",Arial,sans-serif;letter-spacing:.12em}
+.ma-ring-time{margin:12px 0 2px;font:700 42px/1.1 "DM Sans",Arial,sans-serif;color:#ffffff;font-variant-numeric:tabular-nums}
+.ma-ring-label{font-size:15px;color:#d1d5db;margin-bottom:14px}
+.ma-ring-progress{font-size:12.5px;font-weight:700;color:#d1d5db;margin-bottom:6px}
+.ma-ring-question{font:700 30px/1.2 "DM Sans",Arial,sans-serif;color:#ffffff;margin:8px 0 14px}
+.ma-ring-input{width:100%;text-align:center;font:700 24px/1.2 "DM Sans",Arial,sans-serif!important;padding:11px!important;border-radius:12px!important;border:1px solid #55565a!important;background:#202124!important;color:#ffffff!important}
+.ma-ring-feedback{min-height:22px;margin:8px 0;font-size:13px;color:#d1d5db}
+.ma-ring-audio-alert{margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px solid #55565a;background:#292a2d;color:#fcd34d;font-size:12.5px}
+.ma-ring-sound-btn{margin:0 0 12px!important;width:100%!important;background:#292a2d!important;color:#ffffff!important;border:1px solid #ffffff!important}
+.ma-ring-submit{margin:6px 0 0!important;background:#ffffff!important;color:#202124!important;border:0!important}
+.ma-ring-snooze{margin:8px 0 0!important;background:#292a2d!important;color:#d1d5db!important;border:1px solid #55565a!important}
+body:not(.cream-theme) .ma-clock-card,body:not(.cream-theme) .ma-next-card,body:not(.cream-theme) .ma-alarm-card,body:not(.cream-theme) .ma-empty-card,body:not(.cream-theme) .ma-picker-box,body:not(.cream-theme) .ma-tone-row,body:not(.cream-theme) .ma-inline-switch{background:#303134;border-color:#55565a;color:#ffffff;box-shadow:none}
+body:not(.cream-theme) .ma-notice-card,body:not(.cream-theme) .ma-perm-card{background:#292a2d;border-color:#55565a;color:#ffffff;box-shadow:none}
+body:not(.cream-theme) .ma-clock-card strong,body:not(.cream-theme) .ma-next-card strong,body:not(.cream-theme) .ma-alarm-time,body:not(.cream-theme) .ma-empty-card h3,body:not(.cream-theme) .ma-time-colon,body:not(.cream-theme) .ma-tone-select{color:#ffffff!important}
+body:not(.cream-theme) .ma-clock-card small,body:not(.cream-theme) .ma-clock-card span,body:not(.cream-theme) .ma-next-card small,body:not(.cream-theme) .ma-next-card span,body:not(.cream-theme) .ma-alarm-sub,body:not(.cream-theme) .ma-alarm-next,body:not(.cream-theme) .ma-notice-card p,body:not(.cream-theme) .ma-perm-card p,body:not(.cream-theme) .ma-empty-card p,body:not(.cream-theme) .ma-picker-box small,body:not(.cream-theme) .ma-inline-switch small,body:not(.cream-theme) .ma-24h-tag{color:#d1d5db}
+body:not(.cream-theme) .ma-empty-card svg{stroke:#d1d5db}
+body:not(.cream-theme) .ma-chip,body:not(.cream-theme) .ma-btn-ghost,body:not(.cream-theme) .ma-btn-danger,body:not(.cream-theme) .ma-pill,body:not(.cream-theme) .ma-day-btn,body:not(.cream-theme) .ma-ampm-toggle button{background:#292a2d!important;border-color:#55565a!important;color:#d1d5db!important}
+body:not(.cream-theme) .ma-pill.active,body:not(.cream-theme) .ma-day-btn.active,body:not(.cream-theme) .ma-ampm-toggle button.active{background:#ffffff!important;border-color:#ffffff!important;color:#202124!important}
+body:not(.cream-theme) .ma-tone-row.selected{background:#292a2d;border-color:#ffffff}
+body:not(.cream-theme) .ma-tone-row.selected .ma-radio{border-color:#ffffff;background:radial-gradient(#ffffff 0 42%,transparent 48%)}
+body:not(.cream-theme) .ma-switch-track{background:#202124;border-color:#55565a}
+body:not(.cream-theme) .ma-switch input:checked+.ma-switch-track{background:#ffffff;border-color:#ffffff}
+body:not(.cream-theme) .ma-switch input:checked+.ma-switch-track::after{background:#202124}
+body:not(.cream-theme) .ma-editor-footer{border-color:#55565a}
+body:not(.cream-theme) .ma-two-col select{background:#202124;border-color:#55565a;color:#ffffff}
+body:not(.cream-theme) .ma-status-pill{background:#202124;border-color:#55565a;color:#d1d5db}
+body:not(.cream-theme) .ma-status-pill.is-ready{background:#202124;border-color:#ffffff;color:#ffffff}
+@media(max-width:640px){.ma-hero-grid,.ma-two-col{grid-template-columns:1fr}.ma-editor-footer{flex-direction:column-reverse}.ma-editor-footer button{width:100%}}
+@media(max-width:380px){.ma-alarm-time{font-size:24px}.ma-time-picker input[type=number]{width:68px;font-size:24px}.ma-days-row{gap:4px}.ma-day-btn{font-size:11px!important}}
 .nav-section-label{display:block;padding:0 12px 7px;color:#b8c8b6;font:700 11px/1.2 "DM Sans",Arial,sans-serif;letter-spacing:.7px;text-transform:uppercase}
 .theme-drawer-button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin:0;padding:10px 14px;border:1px solid #d8b64d55;border-radius:13px;background:#071a1888;color:#f5f1df;font:600 14.5px/1.2 "DM Sans",Arial,sans-serif;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
 .theme-drawer-button:hover{background:rgba(217,188,91,.16);border-color:#f1d36e99;color:#fff7d6;transform:none;filter:none}
@@ -184,7 +309,26 @@ body.cream-theme .theme-drawer-button .sun-icon{display:none}
 .theme-icon-button{position:static;display:grid;width:40px;height:40px;min-height:34px;margin:0;padding:0;flex:none;place-items:center;border:1px solid #d8b64d66;border-radius:50%;background:#071a18aa;color:#f2ce67;line-height:1;cursor:pointer}
 .theme-icon-button svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme-icon-button .sun-icon{display:none}
 button{font-family:"DM Sans",Arial,sans-serif;font-size:15px;font-weight:700;transition:transform .16s ease,filter .16s ease,background .16s ease}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #f1d36e;outline-offset:2px}
-.auth-gate-card{text-align:center;padding:24px 18px}.auth-gate-card p{margin:8px 0 14px;color:var(--dash-muted,var(--mut))}.auth-gate-card button{width:auto;min-width:190px;padding:10px 18px}
+.auth-gate-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:260px;padding:clamp(44px,7vw,72px) 24px;border-radius:18px;border:1px solid #e5e9e7;background:#ffffff;box-shadow:0 4px 18px rgba(15,23,42,.04);color:#162a24}
+.auth-gate-card h3{margin:0 0 12px;font:700 clamp(21px,3vw,26px)/1.25 "DM Sans",Arial,sans-serif;letter-spacing:-.015em;color:#162a24}
+.auth-gate-card p{margin:0 0 26px;max-width:340px;font:400 15px/1.6 "DM Sans",Arial,sans-serif;color:#5a6a64}
+.auth-gate-google-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;min-width:0;min-height:44px;margin:0;padding:0 18px;border:1px solid #d5ddd9;border-radius:10px;background:#ffffff;color:#1f2937;font:600 14px/1 "DM Sans",Arial,sans-serif;letter-spacing:.005em;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.06);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease,transform .16s ease}
+.auth-gate-google-btn:hover{border-color:#b8c4be;background:#fafcfb;box-shadow:0 3px 10px rgba(15,23,42,.09);transform:translateY(-1px);filter:none}
+.auth-gate-google-btn:focus-visible{outline:2px solid #176d58;outline-offset:2px}
+.auth-gate-google-btn .auth-gate-g-icon{display:block;width:18px;height:18px;flex:none}
+.auth-gate-google-btn .auth-gate-arrow-icon{display:block;width:16px;height:16px;flex:none;color:#4b5563;transition:transform .16s ease}
+.auth-gate-google-btn:hover .auth-gate-arrow-icon{transform:translateX(2px)}
+body.cream-theme .auth-gate-card{background:#ffffff;border-color:#e5e9e7;box-shadow:0 4px 18px rgba(15,23,42,.04);color:#162a24}
+body.cream-theme .auth-gate-card h3{color:#162a24}
+body.cream-theme .auth-gate-card p{color:#5a6a64}
+body.cream-theme .auth-gate-google-btn{background:#ffffff;border-color:#d5ddd9;color:#1f2937}
+body:not(.cream-theme) .auth-gate-card{background:#303134;border-color:#55565a;box-shadow:none;color:#ffffff}
+body:not(.cream-theme) .auth-gate-card h3{color:#ffffff}
+body:not(.cream-theme) .auth-gate-card p{color:#d1d5db}
+body:not(.cream-theme) .auth-gate-google-btn{background:#202124;border-color:#55565a;color:#ffffff;box-shadow:none}
+body:not(.cream-theme) .auth-gate-google-btn:hover{background:#3c4043;border-color:#ffffff;box-shadow:none}
+body:not(.cream-theme) .auth-gate-google-btn .auth-gate-arrow-icon{color:#d1d5db}
+@media(max-width:480px){.auth-gate-card{min-height:230px;padding:38px 18px}.auth-gate-card p{font-size:14.5px;margin-bottom:22px}.auth-gate-google-btn{padding:0 16px;font-size:13.5px}}
 .name-readonly-hint{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
 .edit-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:12px;border:1px solid #d9bc5b88;border-radius:14px;background:#0d493b;color:#f5f1df;font-size:13px;font-weight:600}.edit-banner button{width:auto;margin:0;padding:5px 11px;font-size:12px}
 .toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar-row select{width:auto;min-width:150px;padding:8px 10px;border:1px solid #6ca18a;border-radius:10px;background:#062b27;color:#f7f3e5;font:600 13px "DM Sans",Arial,sans-serif}.toolbar-row button{width:auto;margin:0;padding:8px 13px;font-size:13px}
@@ -239,10 +383,10 @@ input,textarea,.stats-controls input,.stats-controls select{font-family:"DM Sans
 .dashboard-shell{--dash-bg:#062924;--dash-card:#073a32;--dash-ink:#f2f0dc;--dash-muted:#c2d0bd;--dash-border:#779a7266;--dash-shadow:0 9px 24px #0004;background:linear-gradient(145deg,#073e35,#042a27);color:#f4f1df}.analytics-dark .dashboard-shell{--dash-bg:#03211f;--dash-card:#06362e;--dash-ink:#f3f0dc;--dash-muted:#c0cebd;--dash-border:#9d9c576b;--dash-shadow:0 9px 24px #0005}
 .dashboard-title{font-size:26px}.dashboard-title small{font-family:"DM Sans",Arial,sans-serif;color:#c5d4c3}.dashboard-panel,.chart-card,.rank-panel{background:linear-gradient(145deg,#08483d,#062d29);border-color:#819d6a66;border-radius:17px}.dashboard-shell .dash-actions .g{background:#083c34;color:#f4efd9;border-color:#9db17d}.dashboard-shell .dash-actions .g:hover{background:#0c5143}
 .stat-card{background:#092f2b;border-color:#779a7266;color:#f2efdc}.stat-card:before{background:#e0b74d}.stat-card .label{color:#cad6c6}.stat-card .value{color:#f4d777}.stats-table{background:#062d29;color:#f2f0df}.stats-table th{background:#0c493b;color:#f4d779}.stats-table td{color:#e9ebde;border-color:#52756566}.stats-table tr:hover{background:#0d4037}.stats-state-card{background:#07382f}.performance-change{display:inline-block;font-size:12px;font-weight:700;white-space:nowrap}.performance-change.up{color:#66d69c}.performance-change.down{color:#ff8d80}.performance-change.neutral{color:#c2d0bd}.person-link{color:#f0d36c}.rank-highlight{color:#f2d36d}.stats-footnote{color:#c4d1c1}.table-wrap{direction:ltr}.history-reason,.activity-cell{text-align:left!important}
-@media(max-width:768px){body{padding:14px}.brand-header{top:8px;padding:9px 12px;border-radius:16px;margin-bottom:14px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){body{padding:10px}.brand-header{padding:8px 10px;margin-bottom:12px;gap:8px;border-radius:14px}.header-left{gap:8px}.hamburger-button{width:36px;height:36px;min-height:36px;border-radius:10px}.hamburger-button svg{width:19px;height:19px}.brand-identity{gap:8px}.brand-mark{font-size:26px}.brand-header h1{font-size:19px}.brand-header p{font-size:10.5px}.header-actions{gap:6px}.google-signin-button{height:36px;padding:0 10px;gap:5px;font-size:12px}.google-signin-button .google-icon{width:15px;height:15px}.account-avatar-button{width:36px;height:36px}.theme-icon-button{width:36px;height:36px}.theme-icon-button svg{width:19px;height:19px}.app{max-width:100%}.card{border-radius:18px;padding:15px}.row{gap:8px}.seg span{padding:8px 4px;font-size:11px}.dashboard-title{font-size:21px}}
-@media(max-width:380px){body{padding:8px}.brand-header{padding:7px 8px;gap:6px}.header-left{gap:6px}.hamburger-button{width:34px;height:34px;min-height:34px}.brand-identity{gap:6px}.brand-mark{font-size:22px}.brand-header h1{font-size:17px}.brand-header p{display:none}.header-actions{gap:5px}.google-signin-button{height:34px;padding:0 8px;gap:4px;font-size:11.5px}.google-signin-button .google-icon{width:14px;height:14px}.account-avatar-button{width:34px;height:34px}.theme-icon-button{width:34px;height:34px}.theme-icon-button svg{width:18px;height:18px}.seg span{font-size:10px;padding:8px 3px}}
-@media print{body{background:#fff!important;color:#111;padding:0;display:block}.app,.app.stats-active{width:100%;max-width:none}.brand-header,.nav-drawer,.nav-drawer-backdrop,.hamburger-button,.header-actions,.auth-notice,.tabs,#diaryView,.dash-actions,.stats-controls,.person-link{display:none!important}#statsView[hidden]{display:block!important}.dashboard-shell,.dashboard-panel,.chart-card,.rank-panel,.stat-card{box-shadow:none!important;border-color:#bbb!important;background:#fff!important;color:#111!important;break-inside:avoid}.dashboard-shell{border:0}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:220px}.table-wrap{overflow:visible}.stats-table{min-width:0;font-size:10px}.stats-table th,.stats-table td{white-space:normal;padding:4px;color:#111!important}.print-only{display:block}}
+@media(max-width:768px){body{padding:14px}.app{padding-top:calc(76px + env(safe-area-inset-top,0px))}.brand-header{top:calc(8px + env(safe-area-inset-top,0px));width:calc(100% - 28px);padding:9px 12px;border-radius:16px;margin:0}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){body{padding:10px}.brand-header{top:calc(8px + env(safe-area-inset-top,0px));width:calc(100% - 20px);padding:8px 10px;min-height:54px;margin:0;gap:8px;border-radius:14px}.header-left{gap:8px}.hamburger-button{width:32px;height:32px;min-height:32px;border:0;background:transparent;box-shadow:none}.hamburger-button svg{width:20px;height:20px}.brand-header h1{font-size:19px}.brand-header p{font-size:10.5px}.header-actions{gap:8px}.google-signin-button{height:34px;padding:0 11px;gap:6px;font-size:12px}.google-signin-button .google-icon{width:15px;height:15px}.account-avatar-button{width:34px;height:34px}.theme-icon-button{width:36px;height:36px}.theme-icon-button svg{width:19px;height:19px}.app{max-width:100%;padding-top:calc(68px + env(safe-area-inset-top,0px))}.card{border-radius:18px;padding:15px}.row{gap:8px}.seg span{padding:8px 4px;font-size:11px}.dashboard-title{font-size:21px}}
+@media(max-width:380px){body{padding:8px}.app{padding-top:calc(58px + env(safe-area-inset-top,0px))}.brand-header{top:calc(6px + env(safe-area-inset-top,0px));width:calc(100% - 16px);padding:7px 9px;min-height:50px;margin:0;gap:6px}.header-left{gap:7px}.hamburger-button{width:30px;height:30px;min-height:30px}.brand-header h1{font-size:17px}.brand-header p{display:none}.header-actions{gap:6px}.google-signin-button{height:32px;padding:0 9px;gap:5px;font-size:11.5px}.google-signin-button .google-icon{width:15px;height:15px}.account-avatar-button{width:32px;height:32px}.theme-icon-button{width:34px;height:34px}.theme-icon-button svg{width:18px;height:18px}.seg span{font-size:10px;padding:8px 3px}}
+@media print{body{background:#fff!important;color:#111;padding:0;display:block}body::before{display:none!important}.app,.app.stats-active{width:100%;max-width:none;padding-top:0!important}.brand-header,.nav-drawer,.nav-drawer-backdrop,.hamburger-button,.header-actions,.auth-notice,.tabs,#diaryView,.dash-actions,.stats-controls,.person-link{display:none!important}#statsView[hidden]{display:block!important}.dashboard-shell,.dashboard-panel,.chart-card,.rank-panel,.stat-card{box-shadow:none!important;border-color:#bbb!important;background:#fff!important;color:#111!important;break-inside:avoid}.dashboard-shell{border:0}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:220px}.table-wrap{overflow:visible}.stats-table{min-width:0;font-size:10px}.stats-table th,.stats-table td{white-space:normal;padding:4px;color:#111!important}.print-only{display:block}}
 .community-overview{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(280px,1.6fr);gap:14px;margin:0 0 14px}
 .community-count,.community-search{position:relative;border:1px solid #d9bd6077;border-radius:17px;background:linear-gradient(145deg,#08483d,#062d29);padding:17px 20px;box-shadow:0 9px 24px #0004}
 .community-count span,.community-count small{display:block;color:#c7d3c3}.community-count span{font-size:13px;font-weight:600}.community-count strong{display:block;margin:3px 0;color:#f3d777;font:700 36px/1.2 "DM Sans",Arial,sans-serif}.community-count small{font-size:11px}
@@ -303,16 +447,17 @@ input,textarea,.stats-controls input,.stats-controls select{font-family:"DM Sans
 .dashboard-header{align-items:flex-start}
 /* Soft Dark + White + Grey Monochrome Dark Theme (zero green/teal/gold) */
 body:not(.cream-theme){color-scheme:dark;--bg:#202124;--paper:#303134;--ink:#ffffff;--mut:#d1d5db;--ok:#ffffff;--warn:#d1d5db;--bad:#d1d5db;--gold:#ffffff;--line:#55565a;background:#202124;color:#ffffff}
+body:not(.cream-theme)::before{background:#202124}
 body:not(.cream-theme) .brand-header{background:rgba(48,49,52,.96);border-color:#55565a;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#ffffff}
 body:not(.cream-theme) .brand-header h1{color:#ffffff}
 body:not(.cream-theme) .brand-header p{color:#d1d5db}
 body:not(.cream-theme) .brand-header p span{color:#ffffff}
 body:not(.cream-theme) .brand-mark{filter:grayscale(1) brightness(1.35)}
-body:not(.cream-theme) .hamburger-button,body:not(.cream-theme) .nav-close-button,body:not(.cream-theme) .google-signin-button,body:not(.cream-theme) .account-avatar-button,body:not(.cream-theme) .theme-drawer-button{background:#292a2d;color:#ffffff;border-color:#ffffff}
-body:not(.cream-theme) .hamburger-button:hover,body:not(.cream-theme) .nav-close-button:hover,body:not(.cream-theme) .google-signin-button:hover,body:not(.cream-theme) .account-avatar-button:hover,body:not(.cream-theme) .theme-drawer-button:hover{background:#3c4043;border-color:#ffffff;color:#ffffff}
+body:not(.cream-theme) .nav-close-button,body:not(.cream-theme) .google-signin-button,body:not(.cream-theme) .account-avatar-button,body:not(.cream-theme) .theme-drawer-button{background:#292a2d;color:#ffffff;border-color:#ffffff}
+body:not(.cream-theme) .nav-close-button:hover,body:not(.cream-theme) .google-signin-button:hover,body:not(.cream-theme) .account-avatar-button:hover,body:not(.cream-theme) .theme-drawer-button:hover{background:#3c4043;border-color:#ffffff;color:#ffffff}
+body:not(.cream-theme) .hamburger-button,body:not(.cream-theme) .hamburger-button:hover{background:transparent;border:0;box-shadow:none;color:#ffffff}
 body:not(.cream-theme) .hamburger-button svg,body:not(.cream-theme) .nav-close-button svg,body:not(.cream-theme) .theme-drawer-button svg,body:not(.cream-theme) .nav-item svg,body:not(.cream-theme) .account-signout-button svg{stroke:#d1d5db}
 body:not(.cream-theme) .hamburger-button:hover svg,body:not(.cream-theme) .nav-close-button:hover svg,body:not(.cream-theme) .theme-drawer-button:hover svg,body:not(.cream-theme) .nav-item:hover svg{stroke:#ffffff}
-body:not(.cream-theme) .google-signin-button .google-icon path{fill:#ffffff}
 body:not(.cream-theme) .nav-drawer-backdrop{background:rgba(0,0,0,.6)}
 body:not(.cream-theme) .nav-drawer{background:#303134;color:#ffffff;border-right-color:#55565a;box-shadow:16px 0 42px rgba(0,0,0,.5)}
 body:not(.cream-theme) .nav-drawer-head,body:not(.cream-theme) .nav-drawer-foot,body:not(.cream-theme) .nav-appearance-section{border-color:#55565a}
@@ -443,6 +588,16 @@ body:not(.cream-theme) .state.error{color:#ffffff}
 .podium-card.podium-3{order:3}
 .podium-crest{width:46px;height:46px;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 .podium-1 .podium-crest{width:54px;height:54px}
+.podium-media{display:flex;align-items:center;justify-content:center;gap:8px}
+.lb-participant{display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;max-width:260px;min-width:0}
+.lb-participant-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-avatar{position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:36px;height:36px;min-width:36px;min-height:36px;flex:none;border-radius:50%;overflow:hidden;border:1.5px solid #c49a38;background:#edf3ef;color:#174239;font:700 13px/1 "DM Sans",Arial,sans-serif;letter-spacing:.3px;user-select:none}
+.lb-avatar.lb-avatar-lg{width:46px;height:46px;min-width:46px;min-height:46px;font-size:16px}
+.podium-1 .lb-avatar.lb-avatar-lg{width:54px;height:54px;min-width:54px;min-height:54px;font-size:18px}
+.lb-avatar-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
+.lb-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;line-height:1}
+.leaderboard-table td{vertical-align:middle}
+.leaderboard-table th.lb-col-participant,.leaderboard-table td.lb-col-participant{text-align:left}
 .podium-rank-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#526b61}
 .podium-alias{font:700 14.5px/1.2 "DM Sans",Arial,sans-serif;color:#12443a;max-width:100%;overflow-wrap:anywhere}
 .podium-points{font:700 18px/1.15 "DM Sans",Arial,sans-serif;color:#12443a;font-variant-numeric:tabular-nums}
@@ -492,16 +647,36 @@ body:not(.cream-theme) .streak-motivation,body:not(.cream-theme) .ach-progress-c
 body:not(.cream-theme) .podium-card{background:#303134;border-color:#55565a;color:#ffffff;box-shadow:none}
 body:not(.cream-theme) .podium-card.podium-1{background:#292a2d;border-color:#ffffff}
 body:not(.cream-theme) .podium-alias,body:not(.cream-theme) .podium-points{color:#ffffff}
+body:not(.cream-theme) .lb-avatar{background:#202124;border-color:#55565a;color:#ffffff}
+body:not(.cream-theme) .podium-1 .lb-avatar{border-color:#ffffff}
+body:not(.cream-theme) .lb-participant-name{color:#ffffff}
+.lb-public-section{margin-top:14px}
+.lb-public-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.lb-public-head h3{margin:0;font-size:16px;color:#12443a}
+.lb-public-head small{font-size:12px;color:#526b61}
+.lb-row-self td{background:rgba(216,168,62,.14)!important}
+.lb-self-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;background:#efd475;color:#17352e;border:1px solid #c49a38;vertical-align:middle}
+.lb-badge-chips{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
+.lb-badge-chip-mini{display:inline-block;width:22px;height:22px;vertical-align:middle}
+.lb-badge-chip-mini svg{width:22px;height:22px;display:block}
+.qaza-note-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.qaza-pill-note{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid #d9e1da;background:#f7faf8;color:#526b61}
+body:not(.cream-theme) .lb-public-head h3{color:#ffffff}
+body:not(.cream-theme) .lb-public-head small{color:#d1d5db}
+body:not(.cream-theme) .lb-row-self td{background:#3c4043!important}
+body:not(.cream-theme) .lb-self-pill{background:#ffffff;color:#202124;border-color:#ffffff}
+body:not(.cream-theme) .qaza-pill-note{background:#292a2d;border-color:#55565a;color:#d1d5db}
 @media(min-width:1024px){.badge-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
 @media(min-width:460px) and (max-width:1023px){.badge-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
 @media(max-width:720px){.streak-hero{grid-template-columns:1fr}.streak-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.lb-podium{grid-template-columns:1fr;gap:8px}.podium-card,.podium-card.podium-1,.podium-card.podium-2,.podium-card.podium-3{order:initial;flex-direction:row;text-align:left;padding:11px 14px;gap:12px}.podium-card .podium-info{min-width:0;flex:1}.podium-card .podium-score{text-align:right;flex:none}.podium-crest,.podium-1 .podium-crest{width:40px;height:40px;flex:none}}
+@media(max-width:560px){.lb-podium{grid-template-columns:1fr;gap:8px}.podium-card,.podium-card.podium-1,.podium-card.podium-2,.podium-card.podium-3{order:initial;flex-direction:row;text-align:left;padding:11px 14px;gap:10px}.podium-card .podium-info{min-width:0;flex:1}.podium-card .podium-score{text-align:right;flex:none}.podium-crest,.podium-1 .podium-crest{width:34px;height:34px;flex:none}.podium-media{gap:6px;flex:none}.lb-avatar.lb-avatar-lg,.podium-1 .lb-avatar.lb-avatar-lg{width:40px;height:40px;min-width:40px;min-height:40px;font-size:14px}}
+@media(max-width:380px){.podium-card{padding:10px 11px;gap:8px}.podium-crest,.podium-1 .podium-crest{width:30px;height:30px}.lb-avatar.lb-avatar-lg,.podium-1 .lb-avatar.lb-avatar-lg{width:36px;height:36px;min-width:36px;min-height:36px;font-size:13px}}
 @media(max-width:459px){.lb-subtabs{gap:4px;padding:4px}.lb-subtab{font-size:12px;min-height:44px;padding:8px 5px;gap:4px}.lb-subtab svg{width:15px;height:15px}.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.badge-card{padding:13px 8px 11px}.badge-art-wrap{width:62px;height:62px}.badge-art{width:58px;height:58px}.streak-milestone-list{grid-template-columns:1fr}.badge-detail-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.lb-panel,.badge-celebrate-toast,.badge-card,.streak-progress-fill{animation:none!important;transition:none!important}}
 body.cream-theme{color-scheme:light;background:#f5f7f5;color:#18362c}
+body.cream-theme::before{background:#f5f7f5}
 body.cream-theme .brand-header{background:rgba(255,255,255,.94);border-color:#d8dfd7;box-shadow:0 8px 24px rgba(31,56,42,.08)}
-body.cream-theme .hamburger-button{background:#fff;color:#174239;border-color:#d9c37c}
-body.cream-theme .hamburger-button:hover{background:#f7f4eb;border-color:#c49a38}
+body.cream-theme .hamburger-button,body.cream-theme .hamburger-button:hover{background:transparent;border:0;box-shadow:none;color:#174239}
 body.cream-theme .nav-drawer-backdrop{background:rgba(24,54,44,.32)}
 body.cream-theme .nav-drawer{background:#fff;color:#18362c;border-color:#d8dfd7;box-shadow:14px 0 38px rgba(24,54,44,.16)}
 body.cream-theme .nav-drawer-head{border-color:#e1e8e2}
@@ -539,6 +714,8 @@ body.cream-theme .community-count span,body.cream-theme .community-count small,b
 body.cream-theme .user-search-results{background:#fff;border-color:#cbd8ce}body.cream-theme .user-search-results button{color:#18362c}body.cream-theme .user-search-results button:hover{background:#eff5f0}
 body.cream-theme .stat-card,body.cream-theme .stats-table{background:#fff;color:#17352e;border-color:#d9dfd2}body.cream-theme .stat-card .label,body.cream-theme .stats-table td{color:#344b40}body.cream-theme .stat-card .value{color:#12443a}body.cream-theme .stats-table th{background:#e8f1e9;color:#12443a;border-color:#cbd8ce}body.cream-theme .stats-table td{border-color:#d9dfd2}body.cream-theme .stats-table tr:hover{background:#f7f4eb}
 body.cream-theme .person-link{color:#176d58}body.cream-theme .rank-highlight{color:#805d12}body.cream-theme .rank-highlight small{color:#526b61}
+body.cream-theme .lb-avatar{background:#edf3ef;border-color:#c49a38;color:#174239}
+body.cream-theme .lb-participant-name{color:#12443a}
 body.cream-theme .daily-record-card{background:#fffdf7;color:#17352e;border-color:#e3d9bf}body.cream-theme .daily-record-card h3,body.cream-theme .daily-record-card h4,body.cream-theme .daily-record-card>header>strong,body.cream-theme .daily-record-grid strong,body.cream-theme .daily-record-text>strong,body.cream-theme .daily-prayer-record strong{color:#12443a}body.cream-theme .daily-prayer-record span{color:#526b61}
 body.cream-theme .history-sheet-wrap{border-color:#aebbb4;background:#fff;scrollbar-color:#aebbb4 #f2f5f3}
 body.cream-theme .history-sheet-table{background:#fff;color:#18362c}
@@ -573,6 +750,28 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
 @media print{body.pdf-print-mode{display:block;padding:0;background:#fff;color:#172e28}.pdf-print-mode>*:not(#pdfPrintView){display:none!important}#pdfPrintView{display:block!important;width:100%;padding:24px;font-family:Arial,sans-serif;color:#172e28}.pdf-report-head{border-bottom:3px solid #d6ae4a;padding-bottom:12px;margin-bottom:16px}.pdf-report-head h1{margin:0;color:#06483d;font:700 25px Arial,sans-serif}.pdf-report-head p{margin:4px 0;color:#526b61}.pdf-report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 20px}.pdf-report-summary>div{padding:9px;border:1px solid #d9dfd3;border-radius:8px}.pdf-report-summary strong,.pdf-report-summary span{display:block}.pdf-report-summary strong{font-size:10px;color:#617169}.pdf-report-summary span{font-size:15px;font-weight:700;color:#06483d}.pdf-report-day{border:1px solid #cbd8cf;border-radius:10px;padding:12px;margin:0 0 12px;break-inside:avoid}.pdf-report-day h2{font:700 16px Arial,sans-serif;color:#06483d;border-bottom:1px solid #d9dfd3;padding-bottom:6px}.pdf-report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0}.pdf-report-metrics>div{padding:5px;background:#f3f6ee;border-radius:5px}.pdf-report-metrics strong,.pdf-report-metrics span{display:block}.pdf-report-metrics strong{font-size:8px;color:#617169}.pdf-report-metrics span{font-size:10px;font-weight:700;color:#06483d}.pdf-report-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 14px;font-size:10px}.pdf-report-day p{font-size:10px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.pdf-report-day strong{color:#12443a}.pdf-report-prayers{margin-top:7px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;font-size:10px}.pdf-report-prayers span{display:block;color:#55695e;font-size:9px;padding-left:8px}.pdf-report-foot{margin-top:16px;padding-top:8px;border-top:1px solid #d9dfd3;font-size:9px;color:#6b786f}}
 @page{size:A4 landscape;margin:7mm}
 @media print{html,body.pdf-print-mode{width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;color:#000!important;display:block!important}.pdf-print-mode>*:not(#pdfPrintView){display:none!important}#pdfPrintView{display:block!important;width:100%!important;padding:0!important;background:#fff!important;color:#000!important;font-family:"DM Sans",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pdf-history-head{margin:0 0 8px;padding:0 0 6px;border-bottom:2px solid #000;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.pdf-history-head h1{margin:0;color:#000;font:700 17px Arial,sans-serif}.pdf-history-head p{margin:2px 0 0;color:#333;font:9.5px Arial,sans-serif}.pdf-history-summary{display:flex;flex-wrap:wrap;gap:8px;font:9px Arial,sans-serif;color:#000}.pdf-history-summary span{padding:3px 8px;border:1px solid #555;border-radius:4px;background:#f4f4f4}.pdf-history-table{width:100%;table-layout:fixed;border-collapse:collapse;border:1.5px solid #222;font:7.4px/1.32 Arial,sans-serif;color:#000}.pdf-history-table th,.pdf-history-table td{border:0.75pt solid #666;padding:4.5px 4px;vertical-align:top;text-align:left;overflow-wrap:anywhere;word-break:break-word}.pdf-history-table thead{display:table-header-group}.pdf-history-table th{background:#efefef;color:#000;font-weight:700;text-align:center;border-bottom:1.75pt solid #222;white-space:normal;font-size:7.6px}.pdf-history-table tbody tr:nth-child(even) td{background:#f7f7f7}.pdf-history-table tbody tr{break-inside:avoid;page-break-inside:avoid}.pdf-history-table .pdf-center{text-align:center}.pdf-history-table .pdf-nowrap{white-space:nowrap}.pdf-history-table .pdf-date{font-weight:700;color:#000;white-space:nowrap}.pdf-history-table .pdf-empty{color:#666;text-align:center}.pdf-history-table .pdf-status{font-weight:700;display:block;color:#000}.pdf-history-table .pdf-status.done{color:#000}.pdf-history-table .pdf-status.pending,.pdf-history-table .pdf-status.alone{color:#333}.pdf-history-table .pdf-status.qaza{color:#444}.pdf-history-table .pdf-status.missed{color:#555}.pdf-history-table .pdf-reason{display:block;margin-top:2px;font-size:6.4px;line-height:1.25;color:#333}.pdf-history-table .pdf-text{white-space:pre-wrap;font-size:7.2px;line-height:1.3}.pdf-history-table .not-submitted{color:#333;font-style:italic;text-align:center;padding:12px}.pdf-history-foot{margin-top:7px;font:8px Arial,sans-serif;color:#444;display:flex;justify-content:space-between}}
+/* Minimal 3-button diary action bar in Daily Diary golden theme */
+.diary-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.diary-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0;padding:11px 16px;border-radius:11px;border:1px solid transparent;font:600 14.5px/1.2 "DM Sans",Arial,sans-serif;letter-spacing:.1px;cursor:pointer;white-space:nowrap;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease}
+.diary-action-btn .action-btn-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.diary-action-btn:active:not(:disabled){transform:translateY(1px)}
+.diary-action-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.diary-action-save{background:linear-gradient(135deg,#efd475,#d8a83e);color:#17352e;border-color:#c49a38;box-shadow:0 2px 8px rgba(196,154,56,.26)}
+.diary-action-save:hover:not(:disabled){background:linear-gradient(135deg,#e8c85d,#cc982c);border-color:#b08627;color:#122b25}
+.diary-action-reset{background:#ffffff;color:#5c4b22;border-color:#d8cbb0;box-shadow:0 1px 2px rgba(128,93,18,.06)}
+.diary-action-reset:hover:not(:disabled){background:#fdf7e7;border-color:#c49a38;color:#3f3212}
+.diary-action-share{background:#ffffff;color:#805d12;border-color:#c49a38;box-shadow:0 1px 2px rgba(196,154,56,.1)}
+.diary-action-share:hover:not(:disabled){background:#fdf4dc;border-color:#a97812;color:#5f430b}
+body.cream-theme .diary-action-btn:focus-visible{outline:2px solid #c49a38;outline-offset:2px}
+body:not(.cream-theme) .diary-action-save{background:linear-gradient(135deg,#f1d36c,#d89e31);color:#10251e;border-color:#ffe69a;box-shadow:0 2px 10px rgba(216,158,49,.28)}
+body:not(.cream-theme) .diary-action-save:hover:not(:disabled){background:linear-gradient(135deg,#f5dc7f,#e0a73c);border-color:#ffeca8;color:#10251e}
+body:not(.cream-theme) .diary-action-reset{background:#292a2d;color:#e8dfc5;border-color:#6b5f41;box-shadow:none}
+body:not(.cream-theme) .diary-action-reset:hover:not(:disabled){background:#343129;border-color:#d8b64d;color:#f5dc82}
+body:not(.cream-theme) .diary-action-share{background:#292a2d;color:#f3d777;border-color:#d8b64d;box-shadow:none}
+body:not(.cream-theme) .diary-action-share:hover:not(:disabled){background:#3a321d;border-color:#f1d36c;color:#ffe99a}
+body:not(.cream-theme) .diary-action-btn:focus-visible{outline:2px solid #f1d36c;outline-offset:2px}
+@media(max-width:560px){.diary-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 6px}.diary-action-share{grid-column:1 / -1}}
+@media(prefers-reduced-motion:reduce){.diary-action-btn{transition:none}}
 </style>
 </head>
 <body class="cream-theme">
@@ -586,12 +785,9 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
         <line x1="3" y1="18" x2="21" y2="18"></line>
       </svg>
     </button>
-    <div class="brand-identity">
-      <div class="brand-mark" aria-hidden="true">📖</div>
-      <div class="brand-copy"><h1>Daily Diary</h1><p>Plan <span>•</span> Reflect <span>•</span> Improve</p></div>
-    </div>
+    <div class="brand-copy"><h1>Daily Diary</h1><p>Plan <span>•</span> Reflect <span>•</span> Improve</p></div>
   </div>
-  <div class="header-actions" aria-label="Account and display settings">
+  <div class="header-actions" aria-label="Account">
     <div id="authHeaderSlot" class="auth-header-slot" data-auth-state="signed-out">
       <button type="button" id="googleSignInButton" class="google-signin-button" data-auth-action="google-sign-in" aria-label="Sign in with Google" title="Sign in with Google">
         <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -600,7 +796,7 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
           <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09Z"></path>
           <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"></path>
         </svg>
-        <span class="google-signin-label">Sign In</span>
+        <span class="google-signin-label">Sign in</span>
       </button>
       <div id="userAccountSlot" class="user-account-slot" hidden>
         <button type="button" id="accountMenuButton" class="account-avatar-button" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu" aria-label="Open account menu">
@@ -670,6 +866,13 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
       <span class="nav-badge">Role</span>
     </button>
   </nav>
+  <div class="nav-tools-section" aria-label="Tools">
+    <span class="nav-section-label">Tools</span>
+    <button type="button" id="mathAlarmTab" class="nav-tool-button" data-nav-target="mathAlarm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M5 3 2 6"></path><path d="M22 6l-3-3"></path><path d="M6.38 18.7 4 21"></path><path d="M17.64 18.67 20 21"></path></svg>
+      <span>Math Alarm</span>
+    </button>
+  </div>
   <div class="nav-appearance-section" aria-label="Appearance settings">
     <span class="nav-section-label">Appearance</span>
     <button type="button" id="themeToggle" class="theme-drawer-button" aria-label="Switch to Light Mode" title="Switch to Light Mode" aria-pressed="false">
@@ -726,13 +929,36 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
   <textarea id="activities" rows="6" placeholder="Add today's activities, work, study, or important moments..."></textarea>
 </div>
 
-<button class="p" id="mk">Create and Share Diary Image</button>
-<button class="s" id="sv">Save</button>
+<div class="diary-actions" role="group" aria-label="Diary actions">
+  <button type="button" class="diary-action-btn diary-action-save" id="sv">
+    <svg class="action-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+      <polyline points="17 21 17 13 7 13 7 21"></polyline>
+      <polyline points="7 3 7 8 15 8"></polyline>
+    </svg>
+    <span class="action-btn-label">Save</span>
+  </button>
+  <button type="button" class="diary-action-btn diary-action-reset" id="rs">
+    <svg class="action-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+      <path d="M3 3v5h5"></path>
+    </svg>
+    <span class="action-btn-label">Reset</span>
+  </button>
+  <button type="button" class="diary-action-btn diary-action-share" id="mk">
+    <svg class="action-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="18" cy="5" r="3"></circle>
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="19" r="3"></circle>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+    </svg>
+    <span class="action-btn-label">Share</span>
+  </button>
+</div>
 <div id="msg" role="status" aria-live="polite"></div>
 <canvas id="cv"></canvas>
 <img id="appDownloadQr" src="./assets/app-download-qr.png" alt="" hidden>
-
-<button class="g" id="rs">New Day / Reset</button>
 </section>
 
 <section id="historyView" hidden>
@@ -746,8 +972,12 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
     </header>
     <div id="historyAuthGate" class="dashboard-panel auth-gate-card">
       <h3>Sign in to view your diary history</h3>
-      <p>Your entries are private and protected by Google Sign-In.</p>
-      <button type="button" class="p" id="historySignInBtn">Sign in with Google</button>
+      <p>Your entries are private and protected<br>by Google Sign-In.</p>
+      <button type="button" class="auth-gate-google-btn" id="historySignInBtn">
+        <svg class="auth-gate-g-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"></path><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09Z"></path><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"></path></svg>
+        <span>Sign in with Google</span>
+        <svg class="auth-gate-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
     </div>
     <div id="historyState" class="state stats-state-card" hidden></div>
     <div id="historyContent" hidden></div>
@@ -763,9 +993,13 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
       </div>
     </header>
     <div id="analyticsAuthGate" class="dashboard-panel auth-gate-card">
-      <h3>Sign in to view your statistics</h3>
-      <p>Your personal analytics, prayer consistency, and routine charts are private to your Google account.</p>
-      <button type="button" class="p" id="analyticsSignInBtn">Sign in with Google</button>
+      <h3>Sign in to view your diary history</h3>
+      <p>Your entries are private and protected<br>by Google Sign-In.</p>
+      <button type="button" class="auth-gate-google-btn" id="analyticsSignInBtn">
+        <svg class="auth-gate-g-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"></path><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09Z"></path><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"></path></svg>
+        <span>Sign in with Google</span>
+        <svg class="auth-gate-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
     </div>
     <div id="analyticsControls" class="stats-filter-bar" role="group" aria-label="Statistics date range" hidden>
       <button type="button" class="filter-pill" data-analytics-range="today" aria-pressed="false">Today</button>
@@ -780,7 +1014,7 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
 <section id="statsView" hidden>
   <div class="dashboard-shell">
     <header class="dashboard-header">
-      <h2 class="dashboard-title">Leaderboard &amp; Achievements <small>Public anonymized rankings, personal streaks, and milestone badges</small></h2>
+      <h2 class="dashboard-title">Leaderboard &amp; Achievements <small>Public rankings for opted-in members, personal streaks, and milestone badges</small></h2>
     </header>
     <div id="lbSubtabs" class="lb-subtabs" role="tablist" aria-label="Leaderboard sections">
       <button type="button" id="lbTabRankings" class="lb-subtab active" role="tab" aria-selected="true" aria-controls="lbPanelRankings" data-lb-tab="rankings">
@@ -801,7 +1035,7 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
       <div id="leaderboardOptInBox" class="opt-in-box" hidden>
         <div>
           <strong>Appear on the public leaderboard</strong>
-          <small>Only an anonymous alias and summary score are shown. Prayers, notes, activities, and email stay private.</small>
+          <small>When enabled, your full name, profile photo, and summary score are shown. Emails, Firebase UIDs, phone numbers, prayers, notes, and activities stay private.</small>
         </div>
         <label class="opt-in-switch">
           <input type="checkbox" id="leaderboardOptInToggle">
@@ -823,22 +1057,32 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
 
     <div id="lbPanelStreaks" class="lb-panel" role="tabpanel" aria-labelledby="lbTabStreaks" hidden>
       <div id="streaksAuthGate" class="dashboard-panel auth-gate-card">
-        <h3>Sign in to view your personal streaks</h3>
-        <p>Your streaks are private and calculated from your saved diary records, even if you opt out of the public leaderboard.</p>
-        <button type="button" class="p" id="streaksSignInBtn">Sign in with Google</button>
+        <h3>Sign in to view your diary history</h3>
+        <p>Your entries are private and protected<br>by Google Sign-In.</p>
+        <button type="button" class="auth-gate-google-btn" id="streaksSignInBtn">
+          <svg class="auth-gate-g-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"></path><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09Z"></path><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"></path></svg>
+          <span>Sign in with Google</span>
+          <svg class="auth-gate-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
       </div>
       <div id="streaksState" class="state stats-state-card" hidden></div>
       <div id="streaksContent" hidden></div>
+      <div id="streakLeaderboardArea" class="lb-public-section" aria-live="polite"></div>
     </div>
 
     <div id="lbPanelAchievements" class="lb-panel" role="tabpanel" aria-labelledby="lbTabAchievements" hidden>
       <div id="achievementsAuthGate" class="dashboard-panel auth-gate-card">
-        <h3>Sign in to view your achievements</h3>
-        <p>All consistency milestones and special badges are calculated privately from your own saved records.</p>
-        <button type="button" class="p" id="achievementsSignInBtn">Sign in with Google</button>
+        <h3>Sign in to view your diary history</h3>
+        <p>Your entries are private and protected<br>by Google Sign-In.</p>
+        <button type="button" class="auth-gate-google-btn" id="achievementsSignInBtn">
+          <svg class="auth-gate-g-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"></path><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09Z"></path><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"></path></svg>
+          <span>Sign in with Google</span>
+          <svg class="auth-gate-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
       </div>
       <div id="achievementsState" class="state stats-state-card" hidden></div>
       <div id="achievementsContent" hidden></div>
+      <div id="achievementLeaderboardArea" class="lb-public-section" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -849,9 +1093,13 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
       <h2 class="dashboard-title">My Profile <small>Verified Google account details</small></h2>
     </header>
     <div id="profileAuthGate" class="dashboard-panel auth-gate-card">
-      <h3>Sign in to view your profile</h3>
-      <p>Sign in with Google to manage your account and privacy preferences.</p>
-      <button type="button" class="p" id="profileSignInBtn">Sign in with Google</button>
+      <h3>Sign in to view your diary history</h3>
+      <p>Your entries are private and protected<br>by Google Sign-In.</p>
+      <button type="button" class="auth-gate-google-btn" id="profileSignInBtn">
+        <svg class="auth-gate-g-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"></path><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"></path><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09Z"></path><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"></path></svg>
+        <span>Sign in with Google</span>
+        <svg class="auth-gate-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
     </div>
     <div id="profileState" class="state stats-state-card" hidden></div>
     <div id="profileContent" hidden></div>
@@ -870,6 +1118,8 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
     <div id="adminContent" hidden></div>
   </div>
 </section>
+
+<section id="mathAlarmView" hidden></section>
 </div>
 <div id="authNotice" class="auth-notice" role="status" aria-live="polite" hidden></div>
 <div id="pdfPrintView" aria-hidden="true"></div>
@@ -913,6 +1163,7 @@ body.cream-theme .share-pdf-dialog{background:#fff;color:#18362c;border-color:#d
 </div>
 
 <script src="./config.js"></script>
+<script src="./math-alarm.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const APP_DOWNLOAD_URL="https://dailydairyapp.netlify.app/daily-diary.apk";
@@ -930,6 +1181,9 @@ let authUser=null;
 let serverProfile=null;
 let myEntries=[];
 let leaderboardRows=[];
+let streakLeaderboardRows=[];
+let achievementLeaderboardRows=[];
+let serverPrayerStats=null;
 let currentTab="diary";
 let activeLeaderboardTab="rankings";
 let achievementFilter="all";
@@ -941,6 +1195,7 @@ let analyticsLoading=false;
 let analyticsRange="7";
 let leaderboardLoading=false;
 let profileLoading=false;
+let lastSyncedGoogleProfileKey="";
 let adminLoading=false;
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const ss={get(k){try{return sessionStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},remove(k){try{sessionStorage.removeItem(k)}catch(e){}}};
@@ -1045,6 +1300,11 @@ async function apiRequest(action,payload={},options={}){
     }catch(authErr){
       throw new ApiClientError(401,authErr&&authErr.message?authErr.message:"Please sign in with Google to continue.");
     }
+  }else if(options.sendAuthIfAvailable&&authUser&&window.DailyDiaryAuth&&typeof window.DailyDiaryAuth.getIdToken==="function"){
+    try{
+      const token=await window.DailyDiaryAuth.getIdToken(false);
+      if(token)headers.authorization="Bearer "+token;
+    }catch(_optAuthErr){}
   }
 
   let response;
@@ -1288,7 +1548,7 @@ function syncAdminTabVisibility(){
   }
 }
 
-async function loadMyProfile(silent=false){
+async function loadMyProfile(silent=false,forceRefreshToken=false){
   if(!authUser||profileLoading)return null;
   profileLoading=true;
   if(!silent){
@@ -1296,8 +1556,20 @@ async function loadMyProfile(silent=false){
     $("profileState").textContent="Loading your profile...";
   }
   try{
-    const data=await apiRequest("getProfile",{});
+    const profilePayload={};
+    const googleName=typeof authUser.displayName==="string"?authUser.displayName.trim().replace(/\s+/g," ").slice(0,80).trim():"";
+    const googlePhoto=getSafeLeaderboardPhotoUrl(authUser.photoURL||"");
+    if(googleName&&!/\S+@\S+\.\S+/.test(googleName)&&!/^\+?[\d\s().-]{7,20}$/.test(googleName)){
+      profilePayload.displayName=googleName;
+    }
+    if(googlePhoto){
+      profilePayload.photoURL=googlePhoto;
+    }
+    const data=await apiRequest("getProfile",profilePayload,{forceRefresh:Boolean(forceRefreshToken)});
     serverProfile=data&&data.profile?data.profile:null;
+    if(serverProfile&&authUser.uid){
+      lastSyncedGoogleProfileKey=authUser.uid+"|"+(googleName||"")+"|"+(googlePhoto||"");
+    }
     updateIdentityField();updateAuthGates();syncAdminTabVisibility();renderMyProfile();
     $("profileState").hidden=true;
     return serverProfile;
@@ -1334,7 +1606,7 @@ function renderMyProfile(){
         '<div class="profile-field"><span>Registered</span><strong>'+esc(regDate)+'</strong></div>'+
       '</div>'+
       '<div class="opt-in-box" style="margin-top:12px">'+
-        '<div><strong>Public leaderboard visibility</strong><small>Only an anonymous alias and summary score are shown when enabled.</small></div>'+
+        '<div><strong>Public leaderboard visibility</strong><small>Your full name, profile photo, and summary score are shown when enabled. Emails, Firebase UIDs, phone numbers, and private records stay hidden.</small></div>'+
         '<label class="opt-in-switch"><input type="checkbox" id="profileOptInToggle"'+(p.leaderboardOptIn?" checked":"")+'><span>'+(p.leaderboardOptIn?"On":"Off")+'</span></label>'+
       '</div>'+
       '<button type="button" class="btn-danger-outline" id="profileSignOutBtn" style="max-width:200px">Sign Out</button>'+
@@ -1349,7 +1621,7 @@ async function updateLeaderboardOptIn(enabled){
     const data=await apiRequest("setLeaderboardOptIn",{enabled:Boolean(enabled)});
     serverProfile=data&&data.profile?data.profile:serverProfile;
     updateAuthGates();renderMyProfile();
-    showAuthNotice(enabled?"You opted into the anonymized leaderboard.":"You opted out of the public leaderboard.");
+    showAuthNotice(enabled?"You opted into the public leaderboard.":"You opted out of the public leaderboard.");
     loadLeaderboard(true);
   }catch(err){
     updateAuthGates();renderMyProfile();
@@ -1958,11 +2230,14 @@ async function confirmDeleteEntry(entryId){
   if(!entryId||!authUser)return;
   if(!window.confirm("Delete this diary entry permanently? This cannot be undone."))return;
   try{
-    await apiRequest("deleteEntry",{entryId});
+    const data=await apiRequest("deleteEntry",{entryId,localDate:ymd(new Date())});
     myEntries=myEntries.filter(item=>item.entryId!==entryId);
+    serverPrayerStats=data&&data.prayerStats?data.prayerStats:null;
+    lastGamification=applyServerPrayerStats(computeGamificationState(myEntries),serverPrayerStats);
     if(editingEntryId===entryId){editingEntryId="";updateEditBanner()}
     renderMyHistory();
     if(currentTab==="analytics")renderPersonalStatistics();
+    if(currentTab==="stats"){renderStreaksView();renderAchievementsView();loadLeaderboard(true)}
     showAuthNotice("Diary entry deleted.");
   }catch(err){
     showAuthNotice(err.message||"Could not delete this entry.");
@@ -1978,9 +2253,13 @@ async function loadLeaderboard(silent=false){
     $("statsState").textContent="Loading leaderboard...";
   }
   try{
-    const data=await apiRequest("getLeaderboard",{period},{requireAuth:false});
+    const data=await apiRequest("getLeaderboard",{period,localDate:ymd(new Date())},{requireAuth:false,sendAuthIfAvailable:true});
     leaderboardRows=Array.isArray(data&&data.leaderboard)?data.leaderboard:[];
+    streakLeaderboardRows=Array.isArray(data&&data.streakLeaderboard)?data.streakLeaderboard:[];
+    achievementLeaderboardRows=Array.isArray(data&&data.achievementLeaderboard)?data.achievementLeaderboard:[];
     renderLeaderboard();
+    renderStreakLeaderboard();
+    renderAchievementLeaderboard();
   }catch(err){
     $("statsState").hidden=false;$("statsState").className="state error stats-state-card";
     $("statsState").textContent=err.message||"Could not load leaderboard.";
@@ -2000,6 +2279,66 @@ function getPodiumCrestSvg(rank){
   return '<svg viewBox="0 0 60 60" class="podium-crest" aria-hidden="true"><defs><linearGradient id="podG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0b67f"/><stop offset="55%" stop-color="#cd7f32"/><stop offset="100%" stop-color="#7c4318"/></linearGradient></defs><path d="M30 6 50 15v16c0 13-8 20-20 24C18 51 10 44 10 31V15L30 6Z" fill="url(#podG3)" stroke="#f6d5b0" stroke-width="1.8"/><text x="30" y="37" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="800" font-size="17" fill="#fff6eb">3</text></svg>';
 }
 
+function getSafeLeaderboardPhotoUrl(rawUrl){
+  if(typeof rawUrl!=="string")return "";
+  const url=rawUrl.trim();
+  if(!url||url.length>1000||/[\u0000-\u001f\u007f\s"'<>\\]/.test(url))return "";
+  try{
+    const parsed=new URL(url);
+    if(parsed.protocol!=="https:"||parsed.username||parsed.password||!parsed.hostname)return "";
+    return url;
+  }catch(_err){
+    return "";
+  }
+}
+
+function getSafeLeaderboardDisplayName(item){
+  const raw=item&&typeof item.Full_Name==="string"?item.Full_Name:"";
+  const name=raw.trim().replace(/\s+/g," ").slice(0,80).trim();
+  if(!name)return "Member";
+  if(/\S+@\S+\.\S+/.test(name))return "Member";
+  if(/^\+?[\d\s().-]{7,20}$/.test(name))return "Member";
+  return name;
+}
+
+function getLeaderboardInitials(fullName){
+  const source=String(fullName||"").trim();
+  if(!source)return "M";
+  const parts=source.split(/[\s._-]+/).filter(Boolean);
+  return parts.slice(0,2).map(part=>Array.from(part)[0]||"").join("").toUpperCase()||"M";
+}
+
+function renderLeaderboardAvatarHtml(item,extraClass=""){
+  const name=getSafeLeaderboardDisplayName(item);
+  const initials=getLeaderboardInitials(name);
+  const photoUrl=getSafeLeaderboardPhotoUrl(item&&item.Photo_URL);
+  const cls="lb-avatar"+(extraClass?" "+extraClass:"");
+  if(photoUrl){
+    return '<span class="'+cls+'">'+
+      '<img class="lb-avatar-img" src="'+esc(photoUrl)+'" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">'+
+      '<span class="lb-avatar-fallback" aria-hidden="true" hidden>'+esc(initials)+'</span>'+
+    '</span>';
+  }
+  return '<span class="'+cls+'">'+
+    '<span class="lb-avatar-fallback" aria-hidden="true">'+esc(initials)+'</span>'+
+  '</span>';
+}
+
+function bindLeaderboardAvatarFallbacks(container){
+  if(!container||typeof container.querySelectorAll!=="function")return;
+  container.querySelectorAll(".lb-avatar-img").forEach(img=>{
+    const showFallback=()=>{
+      img.hidden=true;
+      img.removeAttribute("src");
+      const wrap=img.parentElement;
+      const fb=wrap&&typeof wrap.querySelector==="function"?wrap.querySelector(".lb-avatar-fallback"):null;
+      if(fb)fb.hidden=false;
+    };
+    if(typeof img.addEventListener==="function")img.addEventListener("error",showFallback,{once:true});
+    if(img.complete&&img.naturalWidth===0)showFallback();
+  });
+}
+
 function renderLeaderboard(){
   if(!leaderboardRows.length){
     $("statsState").hidden=false;$("statsState").className="state stats-state-card";
@@ -2012,17 +2351,21 @@ function renderLeaderboard(){
   const podiumHtml='<div class="lb-podium" aria-label="Top participants podium">'+topThree.map(item=>{
     const rank=Number(item.rank)||0;
     const rankText=rank===1?"1st Place":rank===2?"2nd Place":"3rd Place";
+    const fullName=getSafeLeaderboardDisplayName(item);
     return '<div class="podium-card podium-'+rank+'">'+
-      getPodiumCrestSvg(rank)+
-      '<div class="podium-info"><div class="podium-rank-label">'+esc(rankText)+'</div><div class="podium-alias">'+esc(item.alias||"Member")+'</div></div>'+
+      '<div class="podium-media">'+getPodiumCrestSvg(rank)+renderLeaderboardAvatarHtml(item,"lb-avatar-lg")+'</div>'+
+      '<div class="podium-info"><div class="podium-rank-label">'+esc(rankText)+'</div><div class="podium-alias">'+esc(fullName)+'</div></div>'+
       '<div class="podium-score"><div class="podium-points">'+esc(item.productivityPoints??0)+' pts</div><div class="podium-meta">'+esc((item.consistencyPercent??0)+"% consistency")+'</div></div>'+
     '</div>';
   }).join("")+'</div>';
   const rowsHtml=leaderboardRows.map(item=>{
     const rank=Number(item.rank)||0;
-    return '<tr class="'+(rank<=3?"rank-"+rank:"")+'">'+
+    const fullName=getSafeLeaderboardDisplayName(item);
+    const isSelf=item&&item.isSelf===true;
+    const selfPill=isSelf?'<span class="lb-self-pill">You</span>':"";
+    return '<tr class="'+(rank<=3?"rank-"+rank:"")+(isSelf?" lb-row-self":"")+'">'+
       '<td><span class="rank-number">'+esc(rank)+'</span></td>'+
-      '<td><strong>'+esc(item.alias||"Member")+'</strong></td>'+
+      '<td class="lb-col-participant"><div class="lb-participant">'+renderLeaderboardAvatarHtml(item)+'<span class="lb-participant-name">'+esc(fullName)+'</span>'+selfPill+'</div></td>'+
       '<td>'+esc(item.completedTasks??0)+'</td>'+
       '<td>'+esc((item.completionPercent??0)+"%")+'</td>'+
       '<td>'+esc((item.consistencyPercent??0)+"%")+'</td>'+
@@ -2030,33 +2373,91 @@ function renderLeaderboard(){
       '<td>'+esc(item.rating||"")+'</td>'+
     '</tr>';
   }).join("");
-  $("rankingArea").innerHTML=podiumHtml+'<div class="rank-panel"><div class="table-wrap"><table class="stats-table leaderboard-table"><thead><tr><th>Rank</th><th>Participant</th><th>Completed</th><th>Completion</th><th>Consistency</th><th>Points</th><th>Rating</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>';
+  const rankingArea=$("rankingArea");
+  rankingArea.innerHTML=podiumHtml+'<div class="rank-panel"><div class="table-wrap"><table class="stats-table leaderboard-table"><thead><tr><th>Rank</th><th class="lb-col-participant">Participant</th><th>Completed</th><th>Completion</th><th>Consistency</th><th>Points</th><th>Rating</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>';
+  bindLeaderboardAvatarFallbacks(rankingArea);
 }
 
-// --- Gamification: Streaks & Achievement Badges (recalculated from real saved records) ---
+function renderStreakLeaderboard(){
+  const host=$("streakLeaderboardArea");
+  if(!host)return;
+  if(!streakLeaderboardRows.length){
+    host.innerHTML='<div class="rank-panel"><div class="lb-public-head"><h3>Prayer Streak Rankings</h3><small>Opted-in members ranked by current on-time 5-prayer streak</small></div><div class="state">No opted-in prayer streak records yet.</div></div>';
+    return;
+  }
+  const rowsHtml=streakLeaderboardRows.map(item=>{
+    const rank=Number(item.rank)||0;
+    const fullName=getSafeLeaderboardDisplayName(item);
+    const isSelf=item&&item.isSelf===true;
+    const selfPill=isSelf?'<span class="lb-self-pill">You</span>':"";
+    const cur=Math.max(0,Number(item.currentStreak)||0);
+    const best=Math.max(0,Number(item.longestStreak)||0);
+    const badges=Math.max(0,Number(item.prayerBadgeCount)||0);
+    return '<tr class="'+(rank<=3?"rank-"+rank:"")+(isSelf?" lb-row-self":"")+'">'+
+      '<td><span class="rank-number">'+esc(rank)+'</span></td>'+
+      '<td class="lb-col-participant"><div class="lb-participant">'+renderLeaderboardAvatarHtml(item)+'<span class="lb-participant-name">'+esc(fullName)+'</span>'+selfPill+'</div></td>'+
+      '<td><strong>'+esc(cur)+' day'+(cur===1?"":"s")+'</strong></td>'+
+      '<td>'+esc(best)+' day'+(best===1?"":"s")+'</td>'+
+      '<td>'+esc(badges)+' / '+STREAK_MILESTONES.length+'</td>'+
+    '</tr>';
+  }).join("");
+  host.innerHTML='<div class="rank-panel"><div class="lb-public-head"><h3>Prayer Streak Rankings</h3><small>Opted-in members ranked by consecutive on-time 5-prayer days (Jamaat or Alone)</small></div><div class="table-wrap"><table class="stats-table leaderboard-table"><thead><tr><th>Rank</th><th class="lb-col-participant">Participant</th><th>Current Streak</th><th>Longest Streak</th><th>Prayer Badges</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>';
+  bindLeaderboardAvatarFallbacks(host);
+}
+
+function renderAchievementLeaderboard(){
+  const host=$("achievementLeaderboardArea");
+  if(!host)return;
+  if(!achievementLeaderboardRows.length){
+    host.innerHTML='<div class="rank-panel"><div class="lb-public-head"><h3>Top Prayer Badge Earners</h3><small>Opted-in members ranked by unlocked prayer streak badges</small></div><div class="state">No opted-in prayer badge records yet.</div></div>';
+    return;
+  }
+  const rowsHtml=achievementLeaderboardRows.map(item=>{
+    const rank=Number(item.rank)||0;
+    const fullName=getSafeLeaderboardDisplayName(item);
+    const isSelf=item&&item.isSelf===true;
+    const selfPill=isSelf?'<span class="lb-self-pill">You</span>':"";
+    const prayerCount=Math.max(0,Number(item.prayerBadgeCount)||0);
+    const totalCount=Math.max(0,Number(item.totalBadges)||0);
+    const best=Math.max(0,Number(item.longestStreak)||0);
+    const ids=Array.isArray(item.earnedBadgeIds)?item.earnedBadgeIds.filter(id=>/^streak-\d+$/.test(String(id))).slice(-4):[];
+    const miniBadges=ids.length?'<div class="lb-badge-chips">'+ids.map(id=>'<span class="lb-badge-chip-mini" title="'+esc(id)+'">'+getBadgeSvg(id,22)+'</span>').join("")+'</div>':"";
+    return '<tr class="'+(rank<=3?"rank-"+rank:"")+(isSelf?" lb-row-self":"")+'">'+
+      '<td><span class="rank-number">'+esc(rank)+'</span></td>'+
+      '<td class="lb-col-participant"><div class="lb-participant">'+renderLeaderboardAvatarHtml(item)+'<span class="lb-participant-name">'+esc(fullName)+'</span>'+selfPill+'</div></td>'+
+      '<td><strong>'+esc(prayerCount)+' / '+STREAK_MILESTONES.length+'</strong>'+(miniBadges?" "+miniBadges:"")+'</td>'+
+      '<td>'+esc(totalCount)+' / '+BADGE_CATALOG.length+'</td>'+
+      '<td>'+esc(best)+' day'+(best===1?"":"s")+'</td>'+
+    '</tr>';
+  }).join("");
+  host.innerHTML='<div class="rank-panel"><div class="lb-public-head"><h3>Top Prayer Badge Earners</h3><small>Opted-in members with the most unlocked prayer milestone badges</small></div><div class="table-wrap"><table class="stats-table leaderboard-table"><thead><tr><th>Rank</th><th class="lb-col-participant">Participant</th><th>Prayer Badges</th><th>Total Badges</th><th>Best Streak</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>';
+  bindLeaderboardAvatarFallbacks(host);
+}
+
+// --- Gamification: Prayer-Based Streaks & Achievement Badges (server-validated & recalculated from real saved prayer records) ---
 const STREAK_MILESTONES=[
-  {id:"streak-3",days:3,title:"Getting Started",style:"Bronze Star",desc:"Build momentum with 3 consecutive qualifying days."},
-  {id:"streak-7",days:7,title:"Starter",style:"Bronze Shield",desc:"Complete a full week of consecutive qualifying days."},
-  {id:"streak-12",days:12,title:"Dedicated",style:"Silver Medal",desc:"Stay committed for 12 days in a row."},
-  {id:"streak-22",days:22,title:"Habit Builder",style:"Golden Leaf",desc:"Reach 22 consecutive qualifying days to form lasting habits."},
-  {id:"streak-30",days:30,title:"Consistent",style:"Gold Trophy",desc:"Complete 30 straight qualifying days."},
-  {id:"streak-40",days:40,title:"Disciplined",style:"Ruby Shield",desc:"Achieve 40 days of unwavering daily discipline."},
-  {id:"streak-60",days:60,title:"Strong Mind",style:"Golden Crown",desc:"Maintain a remarkable 60-day streak."},
-  {id:"streak-90",days:90,title:"Unstoppable",style:"Diamond",desc:"Complete an entire quarter of 90 qualifying days."},
-  {id:"streak-100",days:100,title:"Champion",style:"Platinum Trophy",desc:"Enter the elite century club with 100 consecutive days."},
-  {id:"streak-180",days:180,title:"Legend",style:"Royal Gold Emblem",desc:"Half a year of consecutive qualifying days."},
-  {id:"streak-365",days:365,title:"Year Master",style:"Premium Diamond Crown",desc:"A full 365-day year of unbroken consistency."}
+  {id:"streak-3",days:3,title:"Getting Started",style:"Bronze Star",desc:"Complete all 5 obligatory prayers on time (Jamaat or Alone) for 3 consecutive days."},
+  {id:"streak-7",days:7,title:"Starter",style:"Bronze Shield",desc:"Complete all 5 obligatory prayers on time for 7 consecutive days."},
+  {id:"streak-12",days:12,title:"Dedicated",style:"Silver Medal",desc:"Stay committed to all 5 daily prayers on time for 12 days in a row."},
+  {id:"streak-22",days:22,title:"Habit Builder",style:"Golden Leaf",desc:"Reach 22 consecutive on-time 5-prayer days to build a lasting habit."},
+  {id:"streak-30",days:30,title:"Consistent",style:"Gold Trophy",desc:"Complete 30 straight days with all 5 obligatory prayers on time."},
+  {id:"streak-40",days:40,title:"Disciplined",style:"Ruby Shield",desc:"Achieve 40 consecutive days of unwavering on-time prayer discipline."},
+  {id:"streak-60",days:60,title:"Strong Mind",style:"Golden Crown",desc:"Maintain a remarkable 60-day on-time prayer streak."},
+  {id:"streak-90",days:90,title:"Unstoppable",style:"Diamond",desc:"Complete an entire quarter of 90 consecutive on-time 5-prayer days."},
+  {id:"streak-100",days:100,title:"Champion",style:"Platinum Trophy",desc:"Enter the century club with 100 consecutive on-time 5-prayer days."},
+  {id:"streak-180",days:180,title:"Legend",style:"Royal Gold Emblem",desc:"Half a year of consecutive on-time 5-prayer days."},
+  {id:"streak-365",days:365,title:"Year Master",style:"Premium Diamond Crown",desc:"A full 365-day year of unbroken on-time 5-prayer consistency."}
 ];
 
 const SPECIAL_BADGES=[
-  {id:"special-perfect-day",title:"Perfect Day",category:"Special",reqLabel:"All daily tasks in 1 day",target:1,desc:"Complete every daily task in a single saved day."},
-  {id:"special-perfect-week",title:"Perfect Week",category:"Special",reqLabel:"7 consecutive days",target:7,desc:"Complete all daily tasks for 7 consecutive calendar days."},
-  {id:"special-quran-30",title:"Quran Champion",category:"Special",reqLabel:"30 Quran days",target:30,desc:"Complete the Quran task on 30 unique qualifying days."},
-  {id:"special-learning-30",title:"Learning Master",category:"Special",reqLabel:"30 Lecture days",target:30,desc:"Complete the Lecture task on 30 unique qualifying days."},
+  {id:"special-perfect-day",title:"Perfect Day",category:"Special",reqLabel:"All 5 prayers on time (1 day)",target:1,desc:"Complete all 5 obligatory prayers with Jamaat or Alone in a single saved day."},
+  {id:"special-perfect-week",title:"Perfect Week",category:"Special",reqLabel:"7 consecutive prayer days",target:7,desc:"Complete all 5 obligatory prayers on time for 7 consecutive calendar days."},
+  {id:"special-quran-30",title:"Quran Champion",category:"Special",reqLabel:"30 Quran days",target:30,desc:"Complete the Quran task on 30 unique saved days."},
+  {id:"special-learning-30",title:"Learning Master",category:"Special",reqLabel:"30 Lecture days",target:30,desc:"Complete the Lecture task on 30 unique saved days."},
   {id:"special-early-riser",title:"Early Riser",category:"Special",reqLabel:"14 on-time Fajr days",target:14,desc:"Pray Fajr with Jamaat or Alone on 14 unique days."},
-  {id:"special-comeback",title:"Comeback Hero",category:"Special",reqLabel:"Rebuild a 7-day streak",target:7,desc:"Rebuild a 7-day qualifying streak after missing a day."},
-  {id:"special-consistency-king",title:"Consistency King",category:"Special",reqLabel:"90%+ monthly completion",target:90,desc:"Reach at least 90% qualifying days in a calendar month."},
-  {id:"special-personal-best",title:"Personal Best",category:"Special",reqLabel:"Beat previous best streak",target:1,desc:"Surpass your previous longest streak after a break."}
+  {id:"special-comeback",title:"Comeback Hero",category:"Special",reqLabel:"Rebuild a 7-day prayer streak",target:7,desc:"Rebuild a 7-day on-time prayer streak after a break."},
+  {id:"special-consistency-king",title:"Consistency King",category:"Special",reqLabel:"90%+ monthly prayer consistency",target:90,desc:"Reach at least 90% on-time 5-prayer days in a calendar month."},
+  {id:"special-personal-best",title:"Personal Best",category:"Special",reqLabel:"Beat previous best prayer streak",target:1,desc:"Surpass your previous longest on-time prayer streak after a break."}
 ];
 
 const BADGE_CATALOG=[
@@ -2111,11 +2512,35 @@ function computeGamificationState(entries,todayOverride){
   const lectureDates=[];
   const fajrDates=[];
   const monthCounts=new Map();
+  let qazaPrayersCount=0;
+  let qazaDaysCount=0;
+  let onTimePrayersCount=0;
+  let jamaatCount=0;
+  let aloneCount=0;
+  let missedPrayersCount=0;
 
   const sortedDates=Array.from(byDate.keys()).sort();
   sortedDates.forEach(dateKey=>{
     const m=extractEntryMetrics(byDate.get(dateKey).entry);
-    const isQualifying=m.totalTasks>0&&m.completedTasks===m.totalTasks;
+    const prayers=Array.isArray(m.prayers)?m.prayers:[];
+    let dayOnTime=0;
+    let dayHasQaza=false;
+    for(let i=0;i<PR.length;i++){
+      const status=prayers[i]||"";
+      if(status==="Jamaat"){
+        dayOnTime++;onTimePrayersCount++;jamaatCount++;
+      }else if(status==="Alone"){
+        dayOnTime++;onTimePrayersCount++;aloneCount++;
+      }else if(status==="Qaza"){
+        qazaPrayersCount++;dayHasQaza=true;
+      }else{
+        missedPrayersCount++;
+      }
+    }
+    if(dayHasQaza)qazaDaysCount++;
+    // Qualifying day requires all 5 obligatory prayers completed on time (Jamaat or Alone).
+    // Qaza is tracked separately and NEVER qualifies for the on-time prayer streak.
+    const isQualifying=dayOnTime===PR.length;
     if(isQualifying){
       qualifyingDates.push(dateKey);
       const ym=dateKey.slice(0,7);
@@ -2123,7 +2548,7 @@ function computeGamificationState(entries,todayOverride){
     }
     if(m.quranDone===true)quranDates.push(dateKey);
     if(m.lectureDone===true)lectureDates.push(dateKey);
-    const fajrStatus=Array.isArray(m.prayers)&&m.prayers[0]?m.prayers[0]:"";
+    const fajrStatus=prayers[0]||"";
     if(fajrStatus==="Jamaat"||fajrStatus==="Alone")fajrDates.push(dateKey);
   });
 
@@ -2255,6 +2680,7 @@ function computeGamificationState(entries,todayOverride){
     return {...b,earned,earnedDate,progress,progressText};
   });
 
+  const earnedPrayerCount=badges.filter(b=>b.category==="Consistency"&&b.earned).length;
   return {
     todayStr,
     currentStreak,
@@ -2263,12 +2689,75 @@ function computeGamificationState(entries,todayOverride){
     monthQualifyingDays:curMonthQual,
     monthElapsedDays:curElapsed,
     monthConsistency,
+    qazaPrayersCount,
+    qazaDaysCount,
+    onTimePrayersCount,
+    jamaatCount,
+    aloneCount,
+    missedPrayersCount,
     quranDays:quranDates.length,
     lectureDays:lectureDates.length,
     fajrDays:fajrDates.length,
     nextMilestone,
     nextProgressPct,
     badges,
+    earnedPrayerCount,
+    prayerTotalCount:STREAK_MILESTONES.length,
+    earnedCount:badges.filter(b=>b.earned).length
+  };
+}
+
+function applyServerPrayerStats(localState,serverStats){
+  if(!serverStats||typeof serverStats!=="object")return localState;
+  const base=localState||computeGamificationState([]);
+  const currentStreak=Math.max(0,Number(serverStats.currentStreak)||0);
+  const longestStreak=Math.max(0,Number(serverStats.longestStreak)||0);
+  const milestoneDates=serverStats.milestoneDates&&typeof serverStats.milestoneDates==="object"?serverStats.milestoneDates:{};
+  const specialDates=serverStats.specialEarnedDates&&typeof serverStats.specialEarnedDates==="object"?serverStats.specialEarnedDates:{};
+  const nextMilestone=STREAK_MILESTONES.find(m=>m.days>currentStreak)||null;
+  const nextProgressPct=nextMilestone?Math.min(100,Math.round((currentStreak/nextMilestone.days)*100)):100;
+  const badges=base.badges.map(b=>{
+    if(b.category==="Consistency"){
+      const earnedDate=typeof milestoneDates[b.id]==="string"?milestoneDates[b.id]:"";
+      const earned=Boolean(earnedDate)||longestStreak>=b.days;
+      return {
+        ...b,
+        earned,
+        earnedDate:earnedDate||b.earnedDate,
+        progress:Math.min(longestStreak,b.days),
+        progressText:Math.min(currentStreak,b.days)+"/"+b.days+" current (Best: "+longestStreak+")"
+      };
+    }
+    if(b.id in specialDates){
+      const sd=typeof specialDates[b.id]==="string"?specialDates[b.id]:"";
+      return {...b,earned:Boolean(sd),earnedDate:sd};
+    }
+    return b;
+  });
+  const earnedPrayerCount=badges.filter(b=>b.category==="Consistency"&&b.earned).length;
+  return {
+    ...base,
+    todayStr:typeof serverStats.todayStr==="string"&&isValidYmd(serverStats.todayStr)?serverStats.todayStr:base.todayStr,
+    currentStreak,
+    longestStreak,
+    totalQualifyingDays:Math.max(0,Number(serverStats.totalQualifyingDays)||0),
+    monthQualifyingDays:Math.max(0,Number(serverStats.monthQualifyingDays)||0),
+    monthElapsedDays:Math.max(1,Number(serverStats.monthElapsedDays)||base.monthElapsedDays||1),
+    monthConsistency:Math.min(100,Math.max(0,Number(serverStats.monthConsistency)||0)),
+    qazaPrayersCount:Math.max(0,Number(serverStats.qazaPrayersCount)||0),
+    qazaDaysCount:Math.max(0,Number(serverStats.qazaDaysCount)||0),
+    onTimePrayersCount:Math.max(0,Number(serverStats.onTimePrayersCount)||0),
+    jamaatCount:Math.max(0,Number(serverStats.jamaatCount)||0),
+    aloneCount:Math.max(0,Number(serverStats.aloneCount)||0),
+    missedPrayersCount:Math.max(0,Number(serverStats.missedPrayersCount)||0),
+    quranDays:Math.max(0,Number(serverStats.quranDays)||0),
+    lectureDays:Math.max(0,Number(serverStats.lectureDays)||0),
+    fajrDays:Math.max(0,Number(serverStats.fajrDays)||0),
+    nextMilestone,
+    nextProgressPct,
+    badges,
+    earnedPrayerCount,
+    prayerTotalCount:STREAK_MILESTONES.length,
     earnedCount:badges.filter(b=>b.earned).length
   };
 }
@@ -2392,15 +2881,16 @@ function setLeaderboardSubTab(tabName){
   });
   if(activeLeaderboardTab==="rankings"){
     loadLeaderboard(false);
-  }else if(authUser){
-    loadGamificationData(false);
+  }else{
+    if(!streakLeaderboardRows.length&&!achievementLeaderboardRows.length)loadLeaderboard(true);
+    if(authUser)loadGamificationData(false);
   }
 }
 
 async function loadGamificationData(forceRefresh=false){
   if(!authUser||gamificationLoading)return;
   if(!forceRefresh&&myEntries.length>0){
-    lastGamification=computeGamificationState(myEntries);
+    lastGamification=applyServerPrayerStats(computeGamificationState(myEntries),serverPrayerStats);
     checkNewBadgeCelebrations(lastGamification);
     renderStreaksView();
     renderAchievementsView();
@@ -2414,9 +2904,10 @@ async function loadGamificationData(forceRefresh=false){
   $("achievementsState").textContent="Loading your achievements...";
   $("achievementsContent").hidden=true;
   try{
-    const data=await apiRequest("getEntries",{});
+    const data=await apiRequest("getEntries",{localDate:ymd(new Date())});
     myEntries=Array.isArray(data&&data.entries)?data.entries.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];
-    lastGamification=computeGamificationState(myEntries);
+    serverPrayerStats=data&&data.prayerStats?data.prayerStats:null;
+    lastGamification=applyServerPrayerStats(computeGamificationState(myEntries),serverPrayerStats);
     checkNewBadgeCelebrations(lastGamification);
     renderStreaksView();
     renderAchievementsView();
@@ -2432,12 +2923,12 @@ async function loadGamificationData(forceRefresh=false){
 }
 
 function getStreakMotivation(g){
-  if(!g||g.totalQualifyingDays===0)return "Start today — complete all daily tasks to begin your first streak.";
-  if(g.currentStreak===0)return "Every comeback starts with one qualifying day. Log today to restart your streak!";
-  if(g.currentStreak<7)return "Great start! Stay consistent day by day to reach your first weekly shield.";
-  if(g.currentStreak<22)return "Strong momentum! Keep showing up to build a lasting daily habit.";
-  if(g.currentStreak<60)return "Impressive discipline! Your consistency is turning goals into routine.";
-  return "Extraordinary dedication! You are inspiring consistent excellence.";
+  if(!g||g.totalQualifyingDays===0)return "Complete all 5 obligatory prayers on time (Jamaat or Alone) today to begin your prayer streak.";
+  if(g.currentStreak===0)return "Every comeback starts with one full day of 5 on-time prayers. Qaza is tracked separately and won't build the streak.";
+  if(g.currentStreak<7)return "Great start! Keep all 5 daily prayers on time to reach your 7-day shield.";
+  if(g.currentStreak<22)return "Strong consistency! Keep praying on time to build a lasting habit.";
+  if(g.currentStreak<60)return "MashAllah, disciplined dedication! Your prayer routine is growing stronger every day.";
+  return "Extraordinary devotion! May your consistency in all 5 daily prayers remain unbroken.";
 }
 
 function renderNextMilestoneBox(g,extraClass=""){
@@ -2462,8 +2953,8 @@ function renderStreaksView(){
   const statCards=[
     ["Current Streak",g.currentStreak+" Day"+(g.currentStreak===1?"":"s")],
     ["Longest Streak",g.longestStreak+" Day"+(g.longestStreak===1?"":"s")],
-    ["Qualifying Days",String(g.totalQualifyingDays)],
-    ["This Month",g.monthConsistency+"% ("+g.monthQualifyingDays+"/"+g.monthElapsedDays+")"]
+    ["On-Time Days",String(g.totalQualifyingDays)],
+    ["Qaza (Separate)",(g.qazaPrayersCount||0)+" ("+(g.qazaDaysCount||0)+"d)"]
   ];
 
   const milestoneItems=g.badges.filter(b=>b.category==="Consistency").map(b=>{
@@ -2477,7 +2968,7 @@ function renderStreaksView(){
     '<div class="streak-hero">'+
       '<div class="streak-hero-main">'+
         '<div class="streak-flame-wrap">'+flameSvg+'</div>'+
-        '<div class="streak-hero-copy"><small>Current Streak</small><strong>'+g.currentStreak+' Day'+(g.currentStreak===1?"":"s")+'</strong><span>Qualifying day: all daily tasks completed</span></div>'+
+        '<div class="streak-hero-copy"><small>Current Prayer Streak</small><strong>'+g.currentStreak+' Day'+(g.currentStreak===1?"":"s")+'</strong><span>All 5 obligatory prayers on time (Jamaat or Alone)</span></div>'+
       '</div>'+
       renderNextMilestoneBox(g)+
     '</div>'+
@@ -2485,7 +2976,13 @@ function renderStreaksView(){
     '<div class="stats-grid streak-stats-grid">'+
       statCards.map(([label,val])=>'<div class="stat-card"><div class="label">'+esc(label)+'</div><div class="value">'+esc(val)+'</div></div>').join("")+
     '</div>'+
-    '<div class="dashboard-panel"><div class="ach-section-head" style="margin-top:0"><h3>Consistency Milestones</h3><small>Earned badges remain unlocked permanently</small></div><div class="streak-milestone-list">'+milestoneItems+'</div></div>';
+    '<div class="qaza-note-row">'+
+      '<span class="qaza-pill-note">Jamaat: '+esc(g.jamaatCount||0)+'</span>'+
+      '<span class="qaza-pill-note">Alone: '+esc(g.aloneCount||0)+'</span>'+
+      '<span class="qaza-pill-note">Qaza (tracked separately): '+esc(g.qazaPrayersCount||0)+'</span>'+
+      '<span class="qaza-pill-note">This Month: '+esc(g.monthConsistency||0)+'% ('+esc(g.monthQualifyingDays||0)+'/'+esc(g.monthElapsedDays||0)+')</span>'+
+    '</div>'+
+    '<div class="dashboard-panel"><div class="ach-section-head" style="margin-top:0"><h3>Prayer Streak Milestones</h3><small>3 to 365 consecutive days • Earned badges stay unlocked permanently</small></div><div class="streak-milestone-list">'+milestoneItems+'</div></div>';
 
   $("streaksContent").querySelectorAll("[data-badge-id]").forEach(btn=>{
     btn.onclick=()=>openBadgeDetail(btn.dataset.badgeId);
@@ -2525,14 +3022,14 @@ function renderAchievementsView(){
   $("achievementsContent").innerHTML=
     renderNextMilestoneBox(g,"ach-progress-card")+
     '<div class="ach-toolbar">'+
-      '<span class="ach-summary-line">'+g.earnedCount+' of '+g.badges.length+' achievements unlocked</span>'+
+      '<span class="ach-summary-line">'+(g.earnedPrayerCount??0)+' of '+STREAK_MILESTONES.length+' prayer badges • '+g.earnedCount+' of '+g.badges.length+' total unlocked</span>'+
       '<div class="ach-filter-group" role="group" aria-label="Filter achievements">'+
         '<button type="button" class="filter-pill '+(achievementFilter==="all"?"active":"")+'" data-ach-filter="all">All</button>'+
         '<button type="button" class="filter-pill '+(achievementFilter==="earned"?"active":"")+'" data-ach-filter="earned">Earned</button>'+
         '<button type="button" class="filter-pill '+(achievementFilter==="locked"?"active":"")+'" data-ach-filter="locked">Locked</button>'+
       '</div>'+
     '</div>'+
-    '<div class="dashboard-panel"><div class="ach-section-head" style="margin-top:0"><h3>Consistency Milestones</h3><small>3 Days to Year Master</small></div>'+renderCards(consistencyBadges)+'</div>'+
+    '<div class="dashboard-panel"><div class="ach-section-head" style="margin-top:0"><h3>Prayer Streak Milestones</h3><small>3 Days to 365 Days (All 5 prayers on time)</small></div>'+renderCards(consistencyBadges)+'</div>'+
     '<div class="dashboard-panel"><div class="ach-section-head" style="margin-top:0"><h3>Special Achievements</h3><small>Unique mastery challenges</small></div>'+renderCards(specialBadges)+'</div>';
 
   $("achievementsContent").querySelectorAll("[data-ach-filter]").forEach(btn=>{
@@ -2738,9 +3235,10 @@ function toggleNavDrawer(){
 }
 
 function showTab(tab){
+  const prevTab=currentTab;
   currentTab=tab;
-  const views={diary:"diaryView",history:"historyView",analytics:"analyticsView",stats:"statsView",profile:"profileView",admin:"adminView"};
-  const tabs={diary:"diaryTab",history:"historyTab",analytics:"analyticsTab",stats:"statsTab",profile:"profileTab",admin:"adminTab"};
+  const views={diary:"diaryView",history:"historyView",analytics:"analyticsView",stats:"statsView",profile:"profileView",admin:"adminView",mathAlarm:"mathAlarmView"};
+  const tabs={diary:"diaryTab",history:"historyTab",analytics:"analyticsTab",stats:"statsTab",profile:"profileTab",admin:"adminTab",mathAlarm:"mathAlarmTab"};
   Object.keys(views).forEach(key=>{
     $(views[key]).hidden=key!==tab;
     $(tabs[key]).classList.toggle("tab-active",key===tab);
@@ -2753,6 +3251,12 @@ function showTab(tab){
   document.body.classList.toggle("stats-page",wide);
   $("app").classList.toggle("stats-active",wide);
   closeNavDrawer(false);
+  if(prevTab==="mathAlarm"&&tab!=="mathAlarm"&&window.DailyDiaryMathAlarm&&typeof window.DailyDiaryMathAlarm.onHide==="function"){
+    window.DailyDiaryMathAlarm.onHide();
+  }
+  if(tab==="mathAlarm"&&window.DailyDiaryMathAlarm&&typeof window.DailyDiaryMathAlarm.mount==="function"){
+    window.DailyDiaryMathAlarm.mount("mathAlarmView");
+  }
   if(tab==="stats")setLeaderboardSubTab(activeLeaderboardTab);
   if(tab==="analytics"&&authUser)loadPersonalStatistics(false);
   if(tab==="history"&&authUser)loadMyHistory(false);
@@ -2769,6 +3273,7 @@ $("analyticsTab").onclick=()=>showTab("analytics");
 $("statsTab").onclick=()=>showTab("stats");
 $("profileTab").onclick=()=>showTab("profile");
 $("adminTab").onclick=()=>showTab("admin");
+$("mathAlarmTab").onclick=()=>showTab("mathAlarm");
 $("navDrawer").addEventListener("keydown",event=>{
   if(!navOpen)return;
   if(event.key==="ArrowDown"||event.key==="ArrowUp"||event.key==="Home"||event.key==="End"){
@@ -2916,8 +3421,13 @@ function setAuthHeaderState(user){
     applyAvatar(accountAvatarImg,accountAvatarFallback,user,displayName);
     applyAvatar(accountMenuAvatarImg,accountMenuAvatarFallback,user,displayName);
     updateIdentityField();updateAuthGates();
-    if(nextUid!==previousUid){
-      serverProfile=null;myEntries=[];
+    const nextGoogleName=typeof user.displayName==="string"?user.displayName.trim().replace(/\s+/g," ").slice(0,80).trim():"";
+    const nextGooglePhoto=getSafeLeaderboardPhotoUrl(user.photoURL||"");
+    const nextSyncKey=nextUid+"|"+nextGoogleName+"|"+nextGooglePhoto;
+    const isAccountSwitch=nextUid!==previousUid;
+    const needsProfileSync=isAccountSwitch||(!serverProfile||nextSyncKey!==lastSyncedGoogleProfileKey);
+    if(isAccountSwitch){
+      serverProfile=null;myEntries=[];serverPrayerStats=null;lastGamification=null;lastSyncedGoogleProfileKey="";
       closeNavDrawer(false);
       $("historyContent").hidden=true;$("historyContent").innerHTML="";
       $("analyticsContent").hidden=true;$("analyticsContent").innerHTML="";
@@ -2925,16 +3435,20 @@ function setAuthHeaderState(user){
       $("adminTab").hidden=true;
       const restored=consumePendingDraft();
       if(restored)msg("Signed in! Your diary draft has been restored. Tap Save to save it.");
-      loadMyProfile(true).then(()=>{
-        if(currentTab==="history")loadMyHistory(false);
-        if(currentTab==="analytics")loadPersonalStatistics(true);
-        if(currentTab==="stats"&&activeLeaderboardTab!=="rankings")loadGamificationData(true);
+    }
+    if(needsProfileSync){
+      loadMyProfile(true,isAccountSwitch).then(()=>{
+        if(currentTab==="history"&&isAccountSwitch)loadMyHistory(false);
+        if(currentTab==="analytics"&&isAccountSwitch)loadPersonalStatistics(true);
+        if(currentTab==="stats"&&activeLeaderboardTab!=="rankings"&&isAccountSwitch)loadGamificationData(true);
+        if(currentTab==="stats")loadLeaderboard(true);
         if(currentTab==="profile")renderMyProfile();
-        if(currentTab==="admin"&&serverProfile&&serverProfile.role==="admin")loadAdminAnalytics();
+        if(currentTab==="admin"&&serverProfile&&serverProfile.role==="admin"&&isAccountSwitch)loadAdminAnalytics();
       });
     }
   }else{
-    serverProfile=null;myEntries=[];editingEntryId="";
+    serverProfile=null;myEntries=[];serverPrayerStats=null;lastGamification=null;editingEntryId="";lastSyncedGoogleProfileKey="";
+    if(currentTab==="stats")loadLeaderboard(true);
     closeNavDrawer(false);
     closeAccountMenu();
     accountAvatarImg.removeAttribute("src");accountAvatarImg.hidden=true;
@@ -3114,23 +3628,33 @@ $("sv").onclick=async()=>{
   }
 
   const entry=buildEntryPayload();
-  saving=true;$("sv").disabled=true;const original=$("sv").textContent;$("sv").textContent="Saving...";
+  saving=true;$("sv").disabled=true;$("sv").setAttribute("aria-busy","true");const svLabel=$("sv").querySelector(".action-btn-label")||$("sv");const original=svLabel.textContent;svLabel.textContent="Saving...";
   try{
     msg("Saving securely...");
-    const data=await apiRequest("saveEntry",{entry});
+    const data=await apiRequest("saveEntry",{entry,localDate:ymd(new Date())});
     editingEntryId="";updateEditBanner();
+    if(data&&data.prayerStats){
+      serverPrayerStats=data.prayerStats;
+      lastGamification=applyServerPrayerStats(computeGamificationState(myEntries),serverPrayerStats);
+      checkNewBadgeCelebrations(lastGamification);
+    }
     msg(data&&data.entry?"Saved successfully!":"Entry saved.");
     if(currentTab==="history")loadMyHistory(true);
-    else if(currentTab==="stats"&&activeLeaderboardTab!=="rankings")loadGamificationData(true);
-    else myEntries=[];
+    else if(currentTab==="stats"){
+      loadLeaderboard(true);
+      if(activeLeaderboardTab!=="rankings")loadGamificationData(true);
+    }else myEntries=[];
   }catch(err){
     msg(err.message||"Could not save your diary entry. Please try again.");
   }finally{
-    saving=false;$("sv").disabled=false;$("sv").textContent=original;
+    saving=false;$("sv").disabled=false;$("sv").removeAttribute("aria-busy");svLabel.textContent=original;
   }
 };
 
-$("rs").onclick=resetDiaryForm;
+$("rs").onclick=()=>{
+  if(typeof window.confirm==="function"&&!window.confirm("Reset the current form? Any unsaved changes will be cleared."))return;
+  resetDiaryForm();
+};
 init();
 </script>
 <script src="./firebase-config.js"></script>

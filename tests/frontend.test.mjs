@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
-test("www/config.js routes production web and Android to Cloudflare Worker and keeps /api for local dev", () => {
+test("www/config.js routes production web, native Android, and local dev to Cloudflare Worker", () => {
   const code = read("www/config.js");
   const workerUrl = "https://daily-diary-api.zaheerkhanzaheer015.workers.dev/";
   assert.doesNotMatch(code, /script\.google\.com|AKfycb|PROXY_SECRET/i);
@@ -31,7 +31,7 @@ test("www/config.js routes production web and Android to Cloudflare Worker and k
   for (const localOrigin of ["http://127.0.0.1:8000", "http://localhost:8000"]) {
     const localWin = { location: { origin: localOrigin } };
     vm.runInNewContext(code, { window: localWin });
-    assert.equal(localWin.DAILY_DIARY_API_URL, "/api");
+    assert.equal(localWin.DAILY_DIARY_API_URL, workerUrl);
   }
 });
 
@@ -180,7 +180,7 @@ test("www/index.html API client retries once on 401 with refreshed token and han
   await assert.rejects(() => ctx.apiRequest("getProfile", {}), /network error/i);
 });
 
-test("index.html wires pending-draft preservation, anonymized leaderboard, opt-in toggle, and admin-only tab", () => {
+test("index.html wires pending-draft preservation, profile-photo leaderboard, opt-in toggle, and admin-only tab", () => {
   const html = read("www/index.html");
   assert.match(html, /savePendingDraft\(\)/);
   assert.match(html, /consumePendingDraft\(\)/);
@@ -193,7 +193,118 @@ test("index.html wires pending-draft preservation, anonymized leaderboard, opt-i
   assert.match(html, /getEntries/);
   assert.match(html, /getLeaderboard/);
   assert.match(html, /getAdminAnalytics/);
-  assert.match(html, /item\.alias\|\|"Member"/);
+  assert.match(html, /item\.Full_Name/);
+  assert.match(html, /item\.Photo_URL/);
+  assert.doesNotMatch(html, /item\.alias/);
+});
+
+test("renderLeaderboard renders circular profile photo, Full_Name, initials fallback, and error handler safely", () => {
+  const html = read("www/index.html");
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+  const sliceStart = script.indexOf("function getPodiumCrestSvg(");
+  const sliceEnd = script.indexOf("// --- Gamification:");
+  assert.ok(sliceStart >= 0 && sliceEnd > sliceStart, "leaderboard helpers must exist");
+
+  const elements = {
+    statsState: { hidden: false, className: "", textContent: "" },
+    rankingArea: {
+      innerHTML: "",
+      _imgs: [],
+      querySelectorAll(sel) { return sel === ".lb-avatar-img" ? this._imgs : []; }
+    }
+  };
+
+  const ctx = {
+    URL,
+    esc: (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+    $: (id) => elements[id],
+    leaderboardRows: [
+      {
+        rank: 1,
+        Full_Name: "Ayesha Khan",
+        Photo_URL: "https://lh3.googleusercontent.com/ayesha.png",
+        completedTasks: 5,
+        completionPercent: 100,
+        consistencyPercent: 90,
+        productivityPoints: 98,
+        rating: "Excellent"
+      },
+      {
+        rank: 2,
+        Full_Name: "Bilal Ahmed",
+        Photo_URL: "",
+        completedTasks: 4,
+        completionPercent: 80,
+        consistencyPercent: 80,
+        productivityPoints: 80,
+        rating: "Strong"
+      },
+      {
+        rank: 3,
+        Full_Name: "private@example.com",
+        Photo_URL: "javascript:alert(1)",
+        completedTasks: 3,
+        completionPercent: 60,
+        consistencyPercent: 60,
+        productivityPoints: 60,
+        rating: "Developing",
+        uid: "fb-should-never-render",
+        email: "private@example.com",
+        phoneNumber: "+919999999999"
+      }
+    ]
+  };
+
+  vm.runInNewContext(script.slice(sliceStart, sliceEnd) + "\nrenderLeaderboard();", ctx);
+
+  const output = elements.rankingArea.innerHTML;
+  assert.equal(elements.statsState.hidden, true);
+  assert.match(output, /src="https:\/\/lh3\.googleusercontent\.com\/ayesha\.png"/);
+  assert.match(output, /referrerpolicy="no-referrer"/);
+  assert.doesNotMatch(output, /\bonerror=/i, "must not use inline onerror handlers");
+  assert.match(output, />Ayesha Khan</);
+  assert.match(output, />AK</);
+  assert.match(output, />Bilal Ahmed</);
+  assert.match(output, />BA</);
+  assert.doesNotMatch(output, /javascript:/i);
+  assert.doesNotMatch(output, /private@example\.com/);
+  assert.doesNotMatch(output, /fb-should-never-render/);
+  assert.doesNotMatch(output, /\+919999999999/);
+
+  // Verify safe error fallback hides broken image and reveals initials
+  const fakeFallback = { hidden: true };
+  const listeners = {};
+  const fakeImg = {
+    hidden: false,
+    removed: false,
+    complete: false,
+    naturalWidth: 0,
+    parentElement: { querySelector: (s) => (s === ".lb-avatar-fallback" ? fakeFallback : null) },
+    removeAttribute(attr) { if (attr === "src") this.removed = true; },
+    addEventListener(type, fn) { listeners[type] = fn; }
+  };
+  elements.rankingArea._imgs = [fakeImg];
+  ctx.bindLeaderboardAvatarFallbacks(elements.rankingArea);
+  assert.equal(typeof listeners.error, "function");
+  listeners.error();
+  assert.equal(fakeImg.hidden, true);
+  assert.equal(fakeImg.removed, true);
+  assert.equal(fakeFallback.hidden, false);
+
+  // Verify safe URL helper blocks unsafe protocols/credentials
+  assert.equal(ctx.getSafeLeaderboardPhotoUrl("http://example.com/a.png"), "");
+  assert.equal(ctx.getSafeLeaderboardPhotoUrl("data:image/svg+xml,<svg/>"), "");
+  assert.equal(ctx.getSafeLeaderboardPhotoUrl("https://user:pass@example.com/a.png"), "");
+  assert.equal(ctx.getSafeLeaderboardPhotoUrl('https://example.com/a.png" onclick="x'), "");
+  assert.equal(ctx.getSafeLeaderboardPhotoUrl("https://lh3.googleusercontent.com/ok.jpg"), "https://lh3.googleusercontent.com/ok.jpg");
+
+  // Verify phone numbers are masked as Member
+  assert.equal(ctx.getSafeLeaderboardDisplayName({ Full_Name: "+91 98765 43210" }), "Member");
+  assert.equal(ctx.getSafeLeaderboardDisplayName({ Full_Name: "" }), "Member");
+  assert.equal(ctx.getLeaderboardInitials("Muhammad Ali"), "MA");
+  assert.equal(ctx.getLeaderboardInitials("Ayesha"), "A");
+  assert.equal(ctx.getLeaderboardInitials(""), "M");
 });
 
 test("capacitor.config.json enables FirebaseAuthentication with skipNativeAuth and google.com provider", () => {
@@ -382,4 +493,177 @@ test("Web Google Sign-In remains unchanged and uses signInWithPopup without nati
   assert.equal(calls.nativeSignIn.length, 0);
   assert.equal(calls.signInWithCredential, 0);
   assert.equal(profile.uid, "web-uid-456");
+});
+
+test("Google profile extraction reads providerData/native fallback and enforces HTTPS photoURL", async () => {
+  const { win } = createFirebaseAuthHarness({
+    nativeAndroid: true,
+    nativePlugin: {
+      signInWithGoogle: async () => ({
+        credential: { idToken: "google-id-token-xyz" },
+        user: { displayName: "Native Fallback Name", photoUrl: "https://lh3.googleusercontent.com/a/native=s96-c" }
+      }),
+      signOut: async () => {}
+    }
+  });
+
+  // Override firebaseUser returned by signInWithCredential via direct profile check on providerData
+  const profile = await win.DailyDiaryAuth.signInWithGoogle();
+  assert.equal(profile.uid, "firebase-uid-123");
+  assert.equal(profile.displayName, "Test User");
+  assert.equal(profile.photoURL, "https://lh3.googleusercontent.com/a/native=s96-c");
+
+  // Reject non-HTTPS photoURL and email-like displayName
+  const authCode = read("www/firebase-auth.js").replace(/\bimport\(/g, "__mockImport(");
+  const badAuthMod = {
+    getAuth: () => ({ currentUser: null }),
+    setPersistence: async () => {},
+    browserLocalPersistence: "LOCAL",
+    onAuthStateChanged: (_a, cb) => cb(null),
+    getRedirectResult: async () => null,
+    GoogleAuthProvider: class { setCustomParameters() {} },
+    signInWithPopup: async () => ({
+      user: {
+        uid: "u-bad",
+        displayName: "",
+        email: "user@example.com",
+        emailVerified: true,
+        photoURL: "http://insecure.example.com/p.jpg",
+        providerData: [{
+          providerId: "google.com",
+          displayName: "Provider Real Name",
+          photoURL: "https://lh3.googleusercontent.com/a/provider=s96-c"
+        }]
+      }
+    }),
+    signInWithRedirect: async () => {},
+    signInWithCredential: async () => ({}),
+    signOut: async () => {}
+  };
+  const ctxWin = {
+    DAILY_DIARY_FIREBASE_CONFIG: { apiKey: "k", authDomain: "d", projectId: "daily-diary-f5ca8", appId: "a" },
+    DailyDiaryAuthUI: { showNotice() {}, setBusy() {}, setUser() {}, closeMenu() {} }
+  };
+  vm.runInNewContext(authCode, {
+    window: ctxWin,
+    console: { warn() {}, error() {} },
+    __mockImport: async (url) => (url.includes("firebase-app.js")
+      ? { getApps: () => [], getApp: () => ({}), initializeApp: () => ({}) }
+      : badAuthMod)
+  });
+  const p2 = await ctxWin.DailyDiaryAuth.signInWithGoogle();
+  assert.equal(p2.displayName, "Provider Real Name");
+  assert.equal(p2.photoURL, "https://lh3.googleusercontent.com/a/provider=s96-c");
+});
+
+test("unified Google Sign-In UI matches across all auth gates and favicon assets exist with valid headers", () => {
+  const html = read("www/index.html");
+
+  // Favicon links use relative paths compatible with Netlify and Android WebView
+  assert.match(html, /<link rel="icon" type="image\/x-icon" href="\.\/favicon\.ico">/);
+  assert.match(html, /<link rel="icon" type="image\/png" sizes="32x32" href="\.\/favicon-32x32\.png">/);
+  assert.match(html, /<link rel="icon" type="image\/png" sizes="16x16" href="\.\/favicon-16x16\.png">/);
+  assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="\.\/apple-touch-icon\.png">/);
+
+  // Verify ICO magic bytes (00 00 01 00) and PNG magic bytes (89 50 4E 47)
+  const icoBuf = fs.readFileSync(path.join(root, "www/favicon.ico"));
+  assert.equal(icoBuf.readUInt16LE(0), 0);
+  assert.equal(icoBuf.readUInt16LE(2), 1);
+  assert.ok(icoBuf.readUInt16LE(4) >= 3, "favicon.ico must contain multiple icon sizes");
+
+  for (const pngFile of ["www/favicon-16x16.png", "www/favicon-32x32.png", "www/apple-touch-icon.png", "www/assets/icon-512.png"]) {
+    const buf = fs.readFileSync(path.join(root, pngFile));
+    assert.deepEqual([...buf.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${pngFile} must be a valid PNG`);
+  }
+
+  // Verify Netlify MIME headers for favicons
+  const headers = read("www/_headers");
+  assert.match(headers, /\/favicon\.ico[\s\S]*image\/x-icon/);
+  assert.match(headers, /\/favicon-32x32\.png[\s\S]*image\/png/);
+
+  // Verify all 5 auth gate cards share identical unified design & wording
+  const gateIds = [
+    ["historyAuthGate", "historySignInBtn"],
+    ["analyticsAuthGate", "analyticsSignInBtn"],
+    ["streaksAuthGate", "streaksSignInBtn"],
+    ["achievementsAuthGate", "achievementsSignInBtn"],
+    ["profileAuthGate", "profileSignInBtn"]
+  ];
+  for (const [gateId, btnId] of gateIds) {
+    const match = html.match(new RegExp(`<div id="${gateId}" class="dashboard-panel auth-gate-card">([\\s\\S]*?)<\\/div>`));
+    assert.ok(match, `Missing ${gateId}`);
+    const body = match[1];
+    assert.match(body, /<h3>Sign in to view your diary history<\/h3>/);
+    assert.match(body, /<p>Your entries are private and protected<br>by Google Sign-In\.<\/p>/);
+    assert.match(body, new RegExp(`<button type="button" class="auth-gate-google-btn" id="${btnId}">`));
+    assert.match(body, /class="auth-gate-g-icon"/);
+    assert.match(body, /<span>Sign in with Google<\/span>/);
+    assert.match(body, /class="auth-gate-arrow-icon"/);
+  }
+
+  // Confirm dark & light theme overrides and mobile breakpoint exist
+  assert.match(html, /body\.cream-theme \.auth-gate-card\{background:#ffffff/);
+  assert.match(html, /body:not\(\.cream-theme\) \.auth-gate-card\{background:#303134/);
+  assert.match(html, /@media\(max-width:480px\)\{\.auth-gate-card/);
+});
+
+test("diary action bar has exactly 3 buttons (Save, Reset, Share) with icons, responsive layout, confirmation, and theme support", () => {
+  const html = read("www/index.html");
+  const barMatch = html.match(/<div class="diary-actions"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(barMatch, "Missing .diary-actions bar");
+  const bar = barMatch[1];
+
+  const buttons = bar.match(/<button\b[\s\S]*?<\/button>/g) || [];
+  assert.equal(buttons.length, 3, "Action bar must contain exactly 3 buttons");
+
+  // Save (primary navy), Reset (neutral outlined), Share (outlined, label strictly "Share")
+  assert.match(buttons[0], /id="sv"/);
+  assert.match(buttons[0], /class="diary-action-btn diary-action-save"/);
+  assert.match(buttons[0], /<path d="M19 21H5/);
+  assert.match(buttons[0], /<span class="action-btn-label">Save<\/span>/);
+
+  assert.match(buttons[1], /id="rs"/);
+  assert.match(buttons[1], /class="diary-action-btn diary-action-reset"/);
+  assert.match(buttons[1], /<path d="M3 12a9 9 0 1 0 3-6\.7L3 8"/);
+  assert.match(buttons[1], /<span class="action-btn-label">Reset<\/span>/);
+
+  assert.match(buttons[2], /id="mk"/);
+  assert.match(buttons[2], /class="diary-action-btn diary-action-share"/);
+  assert.match(buttons[2], /<circle cx="18" cy="5" r="3"/);
+  assert.match(buttons[2], /<span class="action-btn-label">Share<\/span>/);
+  assert.doesNotMatch(bar, /Create Image|Create and Share/i);
+
+  // Layout and theme styling
+  assert.match(html, /\.diary-actions\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(html, /@media\(max-width:560px\)\{\.diary-actions\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);[^}]*\}\.diary-action-share\{grid-column:1 \/ -1\}\}/);
+  assert.match(html, /\.diary-action-save\{background:linear-gradient\(135deg,#efd475,#d8a83e\);color:#17352e;border-color:#c49a38/);
+  assert.match(html, /\.diary-action-reset\{background:#ffffff;color:#5c4b22;border-color:#d8cbb0/);
+  assert.match(html, /\.diary-action-share\{background:#ffffff;color:#805d12;border-color:#c49a38/);
+  assert.match(html, /body:not\(\.cream-theme\) \.diary-action-save\{background:linear-gradient\(135deg,#f1d36c,#d89e31\);color:#10251e;border-color:#ffe69a/);
+  assert.match(html, /body:not\(\.cream-theme\) \.diary-action-reset\{background:#292a2d;color:#e8dfc5;border-color:#6b5f41/);
+  assert.match(html, /body:not\(\.cream-theme\) \.diary-action-share\{background:#292a2d;color:#f3d777;border-color:#d8b64d/);
+
+  // Save handler preserves icon by updating .action-btn-label only
+  assert.match(html, /const svLabel=\$\("sv"\)\.querySelector\("\.action-btn-label"\)\|\|\$\("sv"\)/);
+  // Reset handler confirms before clearing form
+  const rsHandler = html.match(/\$\("rs"\)\.onclick=\(\)=>\{[\s\S]*?\};/);
+  assert.ok(rsHandler, "Missing #rs onclick handler");
+  let resetCalls = 0;
+  let confirmResult = false;
+  let confirmPrompt = "";
+  const rsEl = {};
+  const ctx = vm.createContext({
+    $: (id) => (id === "rs" ? rsEl : null),
+    window: { confirm: (msg) => { confirmPrompt = msg; return confirmResult; } },
+    resetDiaryForm: () => { resetCalls += 1; }
+  });
+  new vm.Script(rsHandler[0]).runInContext(ctx);
+  rsEl.onclick();
+  assert.match(confirmPrompt, /Reset|unsaved/i);
+  assert.equal(resetCalls, 0, "Cancelling confirmation must not reset the form");
+  confirmResult = true;
+  rsEl.onclick();
+  assert.equal(resetCalls, 1, "Confirming must reset the form");
+  // Share handler generates image via draw() before invoking navigator.share
+  assert.match(html, /\$\("mk"\)\.onclick=async\(\)=>\{[\s\S]*?await draw\(\);[\s\S]*?navigator\.share\(/);
 });

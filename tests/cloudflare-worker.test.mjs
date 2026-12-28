@@ -350,3 +350,248 @@ test("allows public anonymized getLeaderboard, handles CORS, missing secret, and
   );
   assert.equal(forbiddenRes.status, 403);
 });
+
+test("getLeaderboard allow-lists Full_Name, Photo_URL, and stats while dropping opted-out and private fields", async () => {
+  resetJwksCache();
+  const mock = createMockFetch({
+    upstreamHandler: () => new Response(JSON.stringify({
+      ok: true,
+      data: {
+        leaderboard: [
+          {
+            Full_Name: "  Zaheer   Khan  ",
+            Photo_URL: "https://lh3.googleusercontent.com/zaheer.jpg",
+            completedTasks: 5,
+            completionPercent: 100,
+            consistencyPercent: 85,
+            productivityPoints: 96,
+            rating: "Excellent",
+            rank: 1,
+            email: "zaheer@example.com",
+            uid: "fb-secret-uid",
+            userId: "DD-SECRET",
+            phoneNumber: "+919876543210",
+            notes: "Private diary note",
+            prayers: [{ status: "Jamaat" }],
+            activities: "Private activity",
+            alias: "Member ABCD"
+          },
+          {
+            Full_Name: "Opted Out User",
+            Photo_URL: "https://lh3.googleusercontent.com/out.jpg",
+            leaderboardOptIn: false,
+            completedTasks: 4,
+            completionPercent: 80,
+            consistencyPercent: 80,
+            productivityPoints: 80,
+            rating: "Strong",
+            rank: 2
+          },
+          {
+            Full_Name: "bad@email.com",
+            Photo_URL: "javascript:alert(1)",
+            completedTasks: 2,
+            completionPercent: 50,
+            consistencyPercent: 50,
+            productivityPoints: 50,
+            rating: "Developing",
+            rank: 3
+          },
+          {
+            Full_Name: "fb-uid-raw",
+            uid: "fb-uid-raw",
+            Photo_URL: "https://user:pass@evil.example/a.png",
+            completedTasks: 1,
+            completionPercent: 25,
+            consistencyPercent: 25,
+            productivityPoints: 25,
+            rating: "Getting started",
+            rank: 4
+          },
+          {
+            Full_Name: "Suspended User",
+            Photo_URL: "https://lh3.googleusercontent.com/susp.jpg",
+            accountStatus: "Suspended",
+            completedTasks: 5,
+            completionPercent: 100,
+            consistencyPercent: 100,
+            productivityPoints: 100,
+            rating: "Excellent",
+            rank: 5
+          }
+        ]
+      }
+    }), { status: 200 })
+  });
+
+  const res = await handleRequest(
+    makeRequest({ action: "getLeaderboard", period: "week" }),
+    TEST_ENV,
+    { fetchFn: mock.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.data.leaderboard.length, 3);
+
+  assert.deepEqual(body.data.leaderboard[0], {
+    Full_Name: "Zaheer Khan",
+    Photo_URL: "https://lh3.googleusercontent.com/zaheer.jpg",
+    completedTasks: 5,
+    completionPercent: 100,
+    consistencyPercent: 85,
+    productivityPoints: 96,
+    rating: "Excellent",
+    currentStreak: 0,
+    longestStreak: 0,
+    prayerBadgeCount: 0,
+    totalBadges: 0,
+    isSelf: false,
+    rank: 1
+  });
+  assert.equal(body.data.leaderboard[1].Full_Name, "Member");
+  assert.equal(body.data.leaderboard[1].Photo_URL, "");
+  assert.equal(body.data.leaderboard[1].rank, 2);
+  assert.equal(body.data.leaderboard[2].Full_Name, "Member");
+  assert.equal(body.data.leaderboard[2].Photo_URL, "");
+  assert.equal(body.data.leaderboard[2].rank, 3);
+
+  const raw = JSON.stringify(body.data);
+  for (const leaked of [
+    "zaheer@example.com", "fb-secret-uid", "DD-SECRET", "+919876543210",
+    "Private diary note", "Private activity", "Member ABCD",
+    "Opted Out User", "out.jpg", "Suspended User", "bad@email.com", "fb-uid-raw"
+  ]) {
+    assert.equal(raw.includes(leaked), false, `Worker must not leak ${leaked}`);
+  }
+});
+
+test("worker strips forged streak/badge claims on saveEntry and sanitizes streak/achievement leaderboards", async () => {
+  resetJwksCache();
+  let forwardedSave = null;
+  const token = await signJwt(validClaims());
+  const mockSave = createMockFetch({
+    upstreamHandler: () => new Response(JSON.stringify({ ok: true, data: { entry: { entryId: "DE-1" } } }), { status: 200 })
+  });
+  const saveRes = await handleRequest(
+    makeRequest({
+      action: "saveEntry",
+      localDate: "2026-12-28",
+      entry: {
+        date: "2026-12-28",
+        prayers: Array.from({ length: 5 }, () => ({ status: "Jamaat", reason: "" })),
+        currentStreak: 365,
+        longestStreak: 365,
+        badges: ["streak-365"],
+        earnedBadgeIds: ["streak-365"],
+        prayerStats: { currentStreak: 365 },
+        isSelf: true
+      }
+    }, { token: `Bearer ${token}` }),
+    TEST_ENV,
+    { fetchFn: mockSave.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(saveRes.status, 200);
+  const sentBody = mockSave.getUpstreamCalls()[0].body;
+  assert.equal(sentBody.localDate, "2026-12-28");
+  for (const forged of ["currentStreak", "longestStreak", "badges", "earnedBadgeIds", "prayerStats", "isSelf"]) {
+    assert.equal(forged in sentBody.entry, false, `Forged ${forged} must be stripped`);
+  }
+
+  // Unauthenticated leaderboard must force isSelf: false and sanitize earnedBadgeIds + private fields
+  const mockLb = createMockFetch({
+    upstreamHandler: () => new Response(JSON.stringify({
+      ok: true,
+      data: {
+        leaderboard: [],
+        streakLeaderboard: [
+          { Full_Name: "Ali", Photo_URL: "https://lh3.googleusercontent.com/ali.png", currentStreak: 12, longestStreak: 30, prayerBadgeCount: 5, totalBadges: 7, isSelf: true, qazaPrayersCount: 4, email: "ali@e.com" },
+          { Full_Name: "Hidden", leaderboardOptIn: false, currentStreak: 99, longestStreak: 99, prayerBadgeCount: 11 }
+        ],
+        achievementLeaderboard: [
+          { Full_Name: "Ali", Photo_URL: "https://lh3.googleusercontent.com/ali.png", currentStreak: 12, longestStreak: 30, prayerBadgeCount: 5, totalBadges: 7, earnedBadgeIds: ["streak-3", "streak-3", "bogus-badge", "streak-30"], isSelf: true }
+        ]
+      }
+    }), { status: 200 })
+  });
+  const unauthRes = await handleRequest(
+    makeRequest({ action: "getLeaderboard", period: "today" }),
+    TEST_ENV,
+    { fetchFn: mockLb.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  const unauthBody = await unauthRes.json();
+  assert.equal(unauthBody.data.streakLeaderboard.length, 1);
+  assert.equal(unauthBody.data.streakLeaderboard[0].isSelf, false);
+  assert.equal("qazaPrayersCount" in unauthBody.data.streakLeaderboard[0], false);
+  assert.deepEqual(unauthBody.data.achievementLeaderboard[0].earnedBadgeIds, ["streak-3", "streak-30"]);
+});
+
+test("getProfile prefers verified token claims and safely fills missing Google name/photo only", async () => {
+  resetJwksCache();
+  const mock = createMockFetch();
+
+  // Case 1: token already has name & picture -> client values must NOT override them
+  const fullToken = await signJwt(validClaims({ name: "Token Name", picture: "https://lh3.googleusercontent.com/token.png" }));
+  const res1 = await handleRequest(
+    makeRequest(
+      {
+        action: "getProfile",
+        uid: "spoof-uid",
+        email: "spoof@example.com",
+        displayName: "Client Override",
+        photoURL: "https://evil.example/override.png"
+      },
+      { token: `Bearer ${fullToken}` }
+    ),
+    TEST_ENV,
+    { fetchFn: mock.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(res1.status, 200);
+  assert.deepEqual(mock.getUpstreamCalls()[0].body.verifiedAuth, {
+    uid: "firebase-uid-cf-user",
+    email: "workeruser@example.com",
+    emailVerified: true,
+    name: "Token Name",
+    picture: "https://lh3.googleusercontent.com/token.png"
+  });
+
+  // Case 2: token omits name & picture -> sanitized HTTPS Google profile fields fill the gap
+  const sparseToken = await signJwt(validClaims({ name: undefined, picture: undefined }));
+  const res2 = await handleRequest(
+    makeRequest(
+      {
+        action: "getProfile",
+        displayName: "  Google   Display  ",
+        photoURL: "https://lh3.googleusercontent.com/a/real=s96-c"
+      },
+      { token: `Bearer ${sparseToken}` }
+    ),
+    TEST_ENV,
+    { fetchFn: mock.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(res2.status, 200);
+  assert.deepEqual(mock.getUpstreamCalls()[1].body.verifiedAuth, {
+    uid: "firebase-uid-cf-user",
+    email: "workeruser@example.com",
+    emailVerified: true,
+    name: "Google Display",
+    picture: "https://lh3.googleusercontent.com/a/real=s96-c"
+  });
+
+  // Case 3: token omits name & picture and client supplies unsafe http:// / email -> rejected to ""
+  const res3 = await handleRequest(
+    makeRequest(
+      {
+        action: "getProfile",
+        displayName: "leak@example.com",
+        photoURL: "http://insecure.example/a.png"
+      },
+      { token: `Bearer ${sparseToken}` }
+    ),
+    TEST_ENV,
+    { fetchFn: mock.fetchFn, nowMs: TEST_NOW_MS }
+  );
+  assert.equal(res3.status, 200);
+  assert.equal(mock.getUpstreamCalls()[2].body.verifiedAuth.name, "");
+  assert.equal(mock.getUpstreamCalls()[2].body.verifiedAuth.picture, "");
+});

@@ -35,7 +35,7 @@ test("active frontend references only DOM IDs present in www/index.html", () => 
   assert.deepEqual(missing, []);
 });
 
-test("active frontend routes through Cloudflare Worker in production and /api locally with no direct Apps Script URLs", () => {
+test("active frontend routes through Cloudflare Worker with no direct Apps Script URLs", () => {
   const config = read("www/config.js");
   const html = read("www/index.html");
   const toml = read("netlify.toml");
@@ -43,7 +43,7 @@ test("active frontend routes through Cloudflare Worker in production and /api lo
   assert.doesNotMatch(config, /script\.google\.com|AKfycb|PROXY_SECRET/i);
   assert.doesNotMatch(html, /script\.google\.com|SCRIPT_URL|no-cors|fetchStatsJsonp|confirmSavedRecord/i);
   assert.match(config, /https:\/\/daily-diary-api\.zaheerkhanzaheer015\.workers\.dev\//);
-  assert.match(config, /\/api/);
+  assert.doesNotMatch(config, /"\s*\/api\s*"/);
   assert.match(toml, /publish\s*=\s*"www"/);
   assert.match(toml, /functions\s*=\s*"netlify\/functions"/);
   assert.match(toml, /from\s*=\s*"\/api"/);

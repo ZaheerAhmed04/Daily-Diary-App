@@ -214,3 +214,50 @@ test("theme toggle moved out of main header into Appearance section of drawer an
   assert.equal(getEl("themeToggle").getAttribute("aria-pressed"), "true");
   assert.equal(getEl("navDrawer").classList.contains("open"), true);
 });
+
+test("header places borderless hamburger + Daily Diary on the left with multicolor Google Sign in on the right", () => {
+  const headerBlock = html.match(/<header class="brand-header">([\s\S]*?)<\/header>/);
+  assert.ok(headerBlock);
+  assert.doesNotMatch(headerBlock[1], /class="brand-mark"|📖/, "Book/logo icon must be removed from header");
+  const leftIdx = headerBlock[1].indexOf('class="header-left"');
+  const menuIdx = headerBlock[1].indexOf('id="navMenuButton"');
+  const titleIdx = headerBlock[1].indexOf('class="brand-copy"');
+  const actionsIdx = headerBlock[1].indexOf('class="header-actions"');
+  const authIdx = headerBlock[1].indexOf('id="authHeaderSlot"');
+  assert.ok(leftIdx >= 0 && menuIdx > leftIdx && titleIdx > menuIdx && actionsIdx > titleIdx && authIdx > actionsIdx);
+  assert.match(headerBlock[1], /<span class="google-signin-label">Sign in<\/span>/);
+  assert.match(html, /\.hamburger-button\{[^}]*border:0;[^}]*background:transparent;box-shadow:none/);
+  assert.doesNotMatch(html, /\.google-signin-button \.google-icon path\{fill:#ffffff\}/, "Multicolor Google G must remain colored in dark mode");
+});
+
+test("header is fixed at the top across all sections with content offset and proper z-index layering", () => {
+  const headerHeaders = html.match(/<header\b[^>]*class="brand-header"/g) || [];
+  assert.equal(headerHeaders.length, 1, "There must be exactly one .brand-header element");
+
+  const headerRule = html.match(/\.brand-header\{([^}]+)\}/);
+  assert.ok(headerRule);
+  assert.match(headerRule[1], /position:fixed/);
+  assert.match(headerRule[1], /top:calc\(10px \+ env\(safe-area-inset-top,0px\)\)/);
+  assert.match(headerRule[1], /z-index:20/);
+  assert.match(html, /body\.stats-page \.brand-header\{max-width:1220px\}/);
+  assert.match(html, /\.app\{width:100%;max-width:820px;margin:0 auto;padding-top:calc\(84px \+ env\(safe-area-inset-top,0px\)\)\}/);
+
+  // Top backdrop strip stays behind the header and matches light/dark themes
+  assert.match(html, /body::before\{[^}]*position:fixed;[^}]*z-index:19/);
+  assert.match(html, /body\.cream-theme::before\{background:#f5f7f5\}/);
+  assert.match(html, /body:not\(\.cream-theme\)::before\{background:#202124\}/);
+
+  // Drawer and backdrop stay above the fixed header
+  const backdropZ = Number(html.match(/\.nav-drawer-backdrop\{[^}]*z-index:(\d+)/)[1]);
+  const drawerZ = Number(html.match(/\.nav-drawer\{[^}]*z-index:(\d+)/)[1]);
+  assert.ok(backdropZ > 20 && drawerZ > backdropZ, "Drawer and backdrop must stack above the fixed header");
+
+  // Print mode removes the top offset and backdrop strip
+  assert.match(html, /@media print\{[\s\S]*?body::before\{display:none!important\}/);
+  assert.match(html, /@media print\{[\s\S]*?\.app,\.app\.stats-active\{width:100%;max-width:none;padding-top:0!important\}/);
+
+  // Responsive breakpoints preserve fixed positioning and adjust content top offset
+  assert.match(html, /@media\(max-width:768px\)\{body\{padding:14px\}\.app\{padding-top:calc\(76px \+ env\(safe-area-inset-top,0px\)\)\}/);
+  assert.match(html, /@media\(max-width:560px\)\{[\s\S]*?\.app\{max-width:100%;padding-top:calc\(68px \+ env\(safe-area-inset-top,0px\)\)\}/);
+  assert.match(html, /@media\(max-width:380px\)\{body\{padding:8px\}\.app\{padding-top:calc\(58px \+ env\(safe-area-inset-top,0px\)\)\}/);
+});

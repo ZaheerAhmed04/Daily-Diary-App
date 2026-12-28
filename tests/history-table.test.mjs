@@ -214,7 +214,7 @@ test("Dark theme uses Soft Dark + White + Grey palette and preserves original cr
   assert.match(html, /body:not\(\.cream-theme\) button\.p,body:not\(\.cream-theme\) button\.s[^{]*\{background:#ffffff;color:#202124/);
   assert.match(html, /body:not\(\.cream-theme\) button\.g[^{]*\{background:#292a2d;color:#ffffff;border:1px solid #ffffff/);
   assert.match(html, /body:not\(\.cream-theme\) \.nav-item\.tab-active[^{]*\{background:#ffffff!important;color:#202124!important/);
-  assert.match(html, /body:not\(\.cream-theme\) \.google-signin-button \.google-icon path\{fill:#ffffff\}/);
+  assert.doesNotMatch(html, /body:not\(\.cream-theme\) \.google-signin-button \.google-icon path\{fill:#ffffff\}/);
   assert.match(html, /body\.cream-theme\{color-scheme:light;background:#f5f7f5;color:#18362c\}/);
 });
 

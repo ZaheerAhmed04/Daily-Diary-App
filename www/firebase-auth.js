@@ -80,14 +80,52 @@ function getNativeFirebaseAuthPlugin() {
   return plugins && plugins.FirebaseAuthentication ? plugins.FirebaseAuthentication : null;
 }
 
-function extractUserProfile(firebaseUser) {
+function sanitizeDisplayName(value) {
+  if (typeof value !== "string") return "";
+  const cleaned = value.trim().replace(/\s+/g, " ").slice(0, 80).trim();
+  if (!cleaned) return "";
+  if (/\S+@\S+\.\S+/.test(cleaned)) return "";
+  if (/^\+?[\d\s().-]{7,20}$/.test(cleaned)) return "";
+  return cleaned;
+}
+
+function sanitizePhotoUrl(value) {
+  if (typeof value !== "string") return "";
+  const url = value.trim();
+  if (!url || url.length > 1000) return "";
+  if (!/^https:\/\/[^\s"'<>\\\/?#]+(?:[\/?#][^\s"'<>\\]*)?$/i.test(url)) return "";
+  const rest = url.slice(8);
+  const authorityEnd = rest.search(/[\/?#]/);
+  const authority = authorityEnd === -1 ? rest : rest.slice(0, authorityEnd);
+  if (!authority || authority.indexOf("@") >= 0) return "";
+  return url;
+}
+
+function getGoogleProviderInfo(firebaseUser) {
+  if (!firebaseUser || !Array.isArray(firebaseUser.providerData)) return null;
+  return (
+    firebaseUser.providerData.find((entry) => entry && entry.providerId === "google.com") ||
+    null
+  );
+}
+
+function extractUserProfile(firebaseUser, nativeUser = null) {
   if (!firebaseUser) return null;
+  const googleProvider = getGoogleProviderInfo(firebaseUser);
+  const displayName =
+    sanitizeDisplayName(String(firebaseUser.displayName || "")) ||
+    sanitizeDisplayName(String((googleProvider && googleProvider.displayName) || "")) ||
+    sanitizeDisplayName(String((nativeUser && nativeUser.displayName) || ""));
+  const photoURL =
+    sanitizePhotoUrl(String(firebaseUser.photoURL || "")) ||
+    sanitizePhotoUrl(String((googleProvider && googleProvider.photoURL) || "")) ||
+    sanitizePhotoUrl(String((nativeUser && (nativeUser.photoUrl || nativeUser.photoURL)) || ""));
   return {
     uid: String(firebaseUser.uid || ""),
-    displayName: firebaseUser.displayName ? String(firebaseUser.displayName) : "",
+    displayName,
     email: firebaseUser.email ? String(firebaseUser.email) : "",
     emailVerified: Boolean(firebaseUser.emailVerified),
-    photoURL: firebaseUser.photoURL ? String(firebaseUser.photoURL) : ""
+    photoURL
   };
 }
 
@@ -251,7 +289,7 @@ async function signInWithGoogle() {
       }
       const credential = authMod.GoogleAuthProvider.credential(idToken);
       const userCredential = await authMod.signInWithCredential(auth, credential);
-      const profile = extractUserProfile(userCredential.user);
+      const profile = extractUserProfile(userCredential.user, nativeResult && nativeResult.user);
       emitAuthState(profile);
       notifyUser("Signed in with Google.");
       return profile;

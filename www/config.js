@@ -1,7 +1,7 @@
 // Daily Diary API Endpoint Configuration.
-// Production web and native Android route through the Cloudflare Worker proxy
-// (cloudflare/worker.js), which verifies Firebase ID tokens and forwards only
-// allow-listed actions to Google Apps Script. Local dev server keeps /api.
+// Production web, native Android, and local development testing route through
+// the deployed Cloudflare Worker proxy (cloudflare/worker.js), which verifies
+// Firebase ID tokens and forwards only allow-listed actions to Google Apps Script.
 // No Apps Script URLs or secrets belong in frontend code.
 (function () {
   var CLOUDFLARE_WORKER_URL = "https://daily-diary-api.zaheerkhanzaheer015.workers.dev/";
@@ -16,6 +16,6 @@
     origin === "http://localhost:8000";
 
   window.DAILY_DIARY_API_URL = !isNative && isLocalDev
-    ? "/api"
+    ? CLOUDFLARE_WORKER_URL
     : CLOUDFLARE_WORKER_URL;
 })();
